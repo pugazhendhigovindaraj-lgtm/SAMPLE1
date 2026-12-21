@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verdant Kitchen | Fresh Dining & Online Ordering</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js for Admin Analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              200: '#bbf7d0',
+              500: '#22c55e',
+              600: '#16a34a',
+              700: '#15803d',
+              800: '#166534',
+              900: '#064e3b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8faf9;
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+    .page-transition {
+      animation: fadeSlideIn 0.25s ease-out;
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    #toast-container > div { animation: toastIn 0.25s ease-out; }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateX(20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-xs w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- =========================================================
+       PUBLIC WEBSITE SHELL
+  ========================================================== -->
+  <div id="public-shell" class="flex flex-col min-h-screen">
+    <!-- Sticky Responsive Top Menu Bar -->
+    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-emerald-100 shadow-sm">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16 md:h-20">
+          <!-- Brand Logo -->
+          <button onclick="navigatePublic('home')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+            <div class="w-10 h-10 rounded-xl bg-brand-900 text-white flex items-center justify-center shadow-md shadow-emerald-900/15 group-hover:bg-brand-700 transition">
+              <i class="fa-solid fa-leaf text-lg text-brand-500"></i>
+            </div>
+            <div>
+              <span class="text-lg sm:text-xl font-extrabold tracking-tight text-brand-900 block leading-none" id="nav-brand-name">Verdant Kitchen</span>
+              <span class="text-[11px] font-medium text-brand-700 tracking-wide uppercase">Fresh & Organic Dining</span>
+            </div>
+          </button>
+
+          <!-- Desktop Menu Links -->
+          <nav class="hidden lg:flex items-center gap-1">
+            <button data-nav="home" onclick="navigatePublic('home')" class="pub-nav-link px-3.5 py-2 rounded-lg text-sm font-medium transition">Home</button>
+            <button data-nav="about" onclick="navigatePublic('about')" class="pub-nav-link px-3.5 py-2 rounded-lg text-sm font-medium transition">About Us</button>
+            <button data-nav="menu" onclick="navigatePublic('menu')" class="pub-nav-link px-3.5 py-2 rounded-lg text-sm font-medium transition">Food Menu</button>
+            <button data-nav="gallery" onclick="navigatePublic('gallery')" class="pub-nav-link px-3.5 py-2 rounded-lg text-sm font-medium transition">Food Gallery</button>
+            <button data-nav="order" onclick="navigatePublic('order')" class="pub-nav-link px-3.5 py-2 rounded-lg text-sm font-medium transition flex items-center gap-1.5">
+              Order Online
+              <span id="nav-cart-badge" class="hidden bg-brand-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span>
+            </button>
+            <button data-nav="reviews" onclick="navigatePublic('reviews')" class="pub-nav-link px-3.5 py-2 rounded-lg text-sm font-medium transition">Reviews</button>
+          </nav>
+
+          <!-- Right Actions -->
+          <div class="flex items-center gap-2 sm:gap-3">
+            <!-- Cart Quick Button -->
+            <button onclick="navigatePublic('order')" class="relative p-2.5 rounded-xl bg-brand-50 text-brand-900 hover:bg-brand-100 transition border border-brand-200/70" title="Order Hub & Quick Cart">
+              <i class="fa-solid fa-bag-shopping text-base"></i>
+              <span id="mobile-cart-badge" class="hidden absolute -top-1.5 -right-1.5 bg-brand-700 text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center shadow">0</span>
+            </button>
+
+            <!-- Admin Login Button -->
+            <button onclick="openAdminPortal()" class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-900 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition">
+              <i class="fa-solid fa-shield-halved text-brand-500"></i>
+              <span>Admin Login</span>
+            </button>
+
+            <!-- Mobile Hamburger Button -->
+            <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="lg:hidden p-2.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 transition" aria-label="Toggle Menu">
+              <i class="fa-solid fa-bars text-lg"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile Dropdown Menu -->
+      <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-emerald-100 px-4 pt-2 pb-5 shadow-lg">
+        <div class="flex flex-col gap-1">
+          <button data-nav="home" onclick="navigatePublic('home'); toggleMobileMenu(false)" class="pub-nav-link text-left px-4 py-3 rounded-xl text-sm font-medium">1. Home Page</button>
+          <button data-nav="about" onclick="navigatePublic('about'); toggleMobileMenu(false)" class="pub-nav-link text-left px-4 py-3 rounded-xl text-sm font-medium">2. About Us</button>
+          <button data-nav="menu" onclick="navigatePublic('menu'); toggleMobileMenu(false)" class="pub-nav-link text-left px-4 py-3 rounded-xl text-sm font-medium">3. Food Menu</button>
+          <button data-nav="gallery" onclick="navigatePublic('gallery'); toggleMobileMenu(false)" class="pub-nav-link text-left px-4 py-3 rounded-xl text-sm font-medium">4. Food Gallery</button>
+          <button data-nav="order" onclick="navigatePublic('order'); toggleMobileMenu(false)" class="pub-nav-link text-left px-4 py-3 rounded-xl text-sm font-medium">5. Online Food Ordering</button>
+          <button data-nav="reviews" onclick="navigatePublic('reviews'); toggleMobileMenu(false)" class="pub-nav-link text-left px-4 py-3 rounded-xl text-sm font-medium">6. Customer Reviews & Testimonials</button>
+          <div class="pt-2 mt-2 border-t border-slate-100">
+            <button onclick="openAdminPortal(); toggleMobileMenu(false)" class="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-brand-900 text-white text-sm font-semibold">
+              <i class="fa-solid fa-shield-halved text-brand-500"></i>
+              Admin Login (ADMIN@007)
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dynamic Public Page Content -->
+    <main id="public-main" class="flex-1"></main>
+
+    <!-- Public Footer -->
+    <footer class="bg-brand-900 text-white mt-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div>
+            <div class="flex items-center gap-2.5 mb-4">
+              <div class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center">
+                <i class="fa-solid fa-leaf text-brand-500"></i>
+              </div>
+              <span class="text-lg font-bold" id="footer-brand-name">Verdant Kitchen</span>
+            </div>
+            <p class="text-emerald-100/80 text-sm leading-relaxed">
+              Farm-to-table organic dining in Chennai. Order seamlessly through our official Swiggy & Zomato delivery partners.
+            </p>
+          </div>
+          <div>
+            <h4 class="font-semibold text-white mb-4 text-sm uppercase tracking-wider">Explore</h4>
+            <ul class="space-y-2 text-sm text-emerald-100/80">
+              <li><button onclick="navigatePublic('home')" class="hover:text-white transition">Home Page</button></li>
+              <li><button onclick="navigatePublic('about')" class="hover:text-white transition">About Us</button></li>
+              <li><button onclick="navigatePublic('menu')" class="hover:text-white transition">Food Menu</button></li>
+              <li><button onclick="navigatePublic('gallery')" class="hover:text-white transition">Food Gallery</button></li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="font-semibold text-white mb-4 text-sm uppercase tracking-wider">Order Online</h4>
+            <ul class="space-y-2 text-sm text-emerald-100/80">
+              <li><a id="footer-swiggy-link" href="https://www.swiggy.com/restaurants" target="_blank" rel="noopener" class="hover:text-orange-300 transition flex items-center gap-2"><i class="fa-solid fa-motorcycle text-orange-400"></i> Order on Swiggy</a></li>
+              <li><a id="footer-zomato-link" href="https://www.zomato.com/" target="_blank" rel="noopener" class="hover:text-red-300 transition flex items-center gap-2"><i class="fa-solid fa-utensils text-red-400"></i> Order on Zomato</a></li>
+              <li><button onclick="navigatePublic('reviews')" class="hover:text-white transition">Customer Reviews</button></li>
+              <li><button onclick="openAdminPortal()" class="hover:text-white transition">Admin Login</button></li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="font-semibold text-white mb-4 text-sm uppercase tracking-wider">Visit Us</h4>
+            <ul class="space-y-2.5 text-sm text-emerald-100/80">
+              <li class="flex items-start gap-2"><i class="fa-solid fa-location-dot mt-1 text-brand-500"></i> <span id="footer-address">42 Anna Salai, Teynampet, Chennai</span></li>
+              <li class="flex items-center gap-2"><i class="fa-solid fa-phone text-brand-500"></i> <span id="footer-phone">+91 98400 12345</span></li>
+              <li class="flex items-center gap-2"><i class="fa-solid fa-clock text-brand-500"></i> <span>Daily: 11:00 AM – 11:00 PM</span></li>
+            </ul>
+          </div>
+        </div>
+        <div class="border-t border-white/10 mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-emerald-200/70">
+          <p>&copy; 2026 Verdant Kitchen. All rights reserved.</p>
+          <p>Fresh ingredients. Sustainable packaging.</p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- =========================================================
+       ADMIN LOGIN & DASHBOARD SHELL
+  ========================================================== -->
+  <div id="admin-shell" class="hidden min-h-screen bg-[#f4f7f5]">
+    <!-- Admin Login View -->
+    <div id="admin-login-view" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-brand-50 via-white to-emerald-100/60">
+      <div class="w-full max-w-md bg-white rounded-3xl shadow-xl shadow-emerald-950/10 border border-emerald-100 overflow-hidden page-transition">
+        <div class="bg-brand-900 px-8 py-8 text-white text-center relative">
+          <button onclick="exitAdminToSite()" class="absolute top-4 left-4 text-emerald-200 hover:text-white text-xs font-medium flex items-center gap-1 transition">
+            <i class="fa-solid fa-arrow-left"></i> Site
+          </button>
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-white/10 flex items-center justify-center mb-4 border border-white/20">
+            <i class="fa-solid fa-shield-halved text-2xl text-brand-500"></i>
+          </div>
+          <h2 class="text-2xl font-bold tracking-tight">Admin Portal</h2>
+          <p class="text-emerald-200 text-sm mt-1">Sign in to manage Verdant Kitchen</p>
+        </div>
+        <form id="admin-login-form" onsubmit="handleAdminLogin(event)" class="p-8 space-y-5">
+          <div id="admin-login-error" class="hidden p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-center gap-2">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <span>Invalid Admin ID or password. Use <strong>ADMIN@007</strong>.</span>
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Admin ID</label>
+            <div class="relative">
+              <i class="fa-solid fa-id-badge absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+              <input type="text" id="login-admin-id" required placeholder="Enter ADMIN@007"
+                class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 outline-none text-sm transition" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Password</label>
+            <div class="relative">
+              <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+              <input type="password" id="login-admin-pass" required placeholder="Enter password"
+                class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 outline-none text-sm transition" />
+            </div>
+          </div>
+          <div class="p-3 rounded-xl bg-brand-50 border border-brand-200/80 text-xs text-brand-900 flex items-center justify-between">
+            <span>Hint: <strong>ADMIN@007</strong> &bull; Pass: <strong>admin123</strong></span>
+            <button type="button" onclick="fillDemoAdmin()" class="font-bold underline hover:text-brand-700">Auto-fill</button>
+          </div>
+          <button type="submit" class="w-full py-3.5 rounded-xl bg-brand-900 hover:bg-brand-700 text-white font-semibold text-sm shadow-md shadow-emerald-900/20 transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-right-to-bracket"></i> Sign In to Dashboard
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Admin Authenticated Workspace -->
+    <div id="admin-workspace" class="hidden min-h-screen flex">
+      <!-- Mobile Sidebar Overlay -->
+      <div id="admin-sidebar-overlay" onclick="toggleAdminSidebar(false)" class="hidden fixed inset-0 bg-slate-900/50 z-40 lg:hidden"></div>
+
+      <!-- Collapsible Sidebar -->
+      <aside id="admin-sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-brand-900 text-white flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out shadow-xl lg:shadow-none">
+        <div class="p-5 flex items-center justify-between border-b border-white/10">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-brand-500/20 border border-brand-500/30 flex items-center justify-center">
+              <i class="fa-solid fa-leaf text-brand-500"></i>
+            </div>
+            <div>
+              <span class="font-bold text-sm block leading-none">Verdant Admin</span>
+              <span class="text-[11px] text-emerald-300 font-mono">ADMIN@007</span>
+            </div>
+          </div>
+          <button onclick="toggleAdminSidebar(false)" class="lg:hidden text-emerald-200 hover:text-white">
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+        </div>
+
+        <nav class="flex-1 p-4 space-y-1.5 overflow-y-auto">
+          <button data-admin-nav="dashboard" onclick="navigateAdmin('dashboard')" class="adm-nav-link w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition">
+            <i class="fa-solid fa-chart-pie w-5 text-center"></i> Dashboard
+          </button>
+          <button data-admin-nav="menu" onclick="navigateAdmin('menu')" class="adm-nav-link w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition">
+            <i class="fa-solid fa-utensils w-5 text-center"></i> Manage Food Menu
+          </button>
+          <button data-admin-nav="reports" onclick="navigateAdmin('reports')" class="adm-nav-link w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition">
+            <i class="fa-solid fa-chart-line w-5 text-center"></i> Sales Reports & Analytics
+          </button>
+          <button data-admin-nav="settings" onclick="navigateAdmin('settings')" class="adm-nav-link w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition">
+            <i class="fa-solid fa-gear w-5 text-center"></i> Profile & Settings
+          </button>
+        </nav>
+
+        <div class="p-4 border-t border-white/10 space-y-2">
+          <button onclick="exitAdminToSite()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-sm font-medium transition">
+            <i class="fa-solid fa-globe"></i> View Live Website
+          </button>
+          <button onclick="logoutAdmin()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-red-200 hover:bg-red-500/20 text-sm font-medium transition">
+            <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+          </button>
+        </div>
+      </aside>
+
+      <!-- Admin Content Area -->
+      <div class="flex-1 flex flex-col min-w-0">
+        <!-- Admin Topbar -->
+        <header class="sticky top-0 z-30 bg-white border-b border-slate-200/80 px-4 sm:px-6 h-16 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <button onclick="toggleAdminSidebar(true)" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100">
+              <i class="fa-solid fa-bars text-lg"></i>
+            </button>
+            <h1 id="admin-page-title" class="text-lg font-bold text-slate-800 truncate">Dashboard Overview</h1>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-brand-50 text-brand-800 border border-brand-200 text-xs font-semibold">
+              <span class="w-2 h-2 rounded-full bg-brand-500 animate-pulse"></span> Storefront Synced
+            </span>
+            <div class="w-9 h-9 rounded-full bg-brand-900 text-white flex items-center justify-center font-bold text-xs shadow-sm">
+              A7
+            </div>
+          </div>
+        </header>
+
+        <!-- Dynamic Admin View -->
+        <main id="admin-main" class="p-4 sm:p-6 lg:p-8 flex-1 overflow-x-hidden"></main>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODALS (Lightbox, Add/Edit Dish)
+  ========================================================== -->
+  <!-- Lightbox Modal -->
+  <div id="lightbox-modal" class="hidden fixed inset-0 z-[90] bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeLightbox()">
+    <button class="absolute top-5 right-5 text-white/80 hover:text-white text-2xl"><i class="fa-solid fa-xmark"></i></button>
+    <div class="max-w-4xl w-full text-center" onclick="event.stopPropagation()">
+      <img id="lightbox-img" src="" alt="" class="max-h-[75vh] w-auto mx-auto rounded-2xl shadow-2xl object-contain" />
+      <p id="lightbox-caption" class="text-white font-medium mt-4 text-lg"></p>
+    </div>
+  </div>
+
+  <!-- Add / Edit Dish Modal -->
+  <div id="dish-modal" class="hidden fixed inset-0 z-[90] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden page-transition">
+      <div class="bg-brand-900 px-6 py-4 text-white flex items-center justify-between">
+        <h3 id="dish-modal-title" class="font-bold text-lg">Add New Dish</h3>
+        <button onclick="closeDishModal()" class="text-emerald-200 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form id="dish-form" onsubmit="saveDishForm(event)" class="p-6 space-y-4">
+        <input type="hidden" id="dish-id" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Dish Name</label>
+          <input type="text" id="dish-name" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brand-600 outline-none text-sm" placeholder="e.g., Paneer Tikka Masala" />
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Category</label>
+            <select id="dish-category" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brand-600 outline-none text-sm bg-white">
+              <option value="Starters">Starters</option>
+              <option value="Main Course">Main Course</option>
+              <option value="Beverages">Beverages</option>
+              <option value="Desserts">Desserts</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Price (₹)</label>
+            <input type="number" id="dish-price" min="1" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brand-600 outline-none text-sm" placeholder="280" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Type</label>
+            <select id="dish-type" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brand-600 outline-none text-sm bg-white">
+              <option value="Veg">Vegetarian</option>
+              <option value="Non-Veg">Non-Vegetarian</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Availability</label>
+            <select id="dish-available" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brand-600 outline-none text-sm bg-white">
+              <option value="true">Available</option>
+              <option value="false">Sold Out</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Image URL (optional)</label>
+          <input type="url" id="dish-img" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brand-600 outline-none text-sm" placeholder="https://..." />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Description</label>
+          <textarea id="dish-desc" rows="2" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brand-600 outline-none text-sm" placeholder="Short appetizing description..."></textarea>
+        </div>
+        <div class="flex gap-3 pt-2">
+          <button type="button" onclick="closeDishModal()" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-50">Cancel</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-brand-900 hover:bg-brand-700 text-white font-semibold text-sm">Save Dish</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       APPLICATION JAVASCRIPT & LIVE STATE
+  ========================================================== -->
+  <script>
+    // Active Chart.js instances so we can cleanly destroy before re-rendering
+    let chartInstances = [];
+
+    const STATE = {
+      settings: {
+        name: 'Verdant Kitchen',
+        phone: '+91 98400 12345',
+        email: 'hello@verdantkitchen.in',
+        address: '42 Anna Salai, Teynampet, Chennai',
+        swiggyUrl: 'https://www.swiggy.com/restaurants',
+        zomatoUrl: 'https://www.zomato.com/',
+        adminName: 'System Administrator',
+        adminEmail: 'admin@verdantkitchen.in'
+      },
+      isAdminAuthenticated: false,
+      currentPublicPage: 'home',
+      currentAdminPage: 'dashboard',
+      menuFilter: 'All',
+      menuSearch: '',
+      galleryFilter: 'All',
+      monthlyVisitors: 14280,
+      cart: [],
+      menuItems: [
+        { id: 1, name: 'Crispy Herb Paneer Bites', category: 'Starters', price: 240, type: 'Veg', available: true, featured: true, desc: 'Golden cottage cheese tossed with fresh basil, mint chutney dip, and crushed peppercorns.', img: 'https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=700&q=80' },
+        { id: 2, name: 'Malabar Pepper Chicken', category: 'Starters', price: 290, type: 'Non-Veg', available: true, featured: false, desc: 'Tender chicken morsels sautéed with Tellicherry black pepper, curry leaves, and shallots.', img: 'https://images.unsplash.com/photo-1610057099443-fde8c4d50f91?auto=format&fit=crop&w=700&q=80' },
+        { id: 3, name: 'Avocado & Quinoa Salad', category: 'Starters', price: 260, type: 'Veg', available: true, featured: true, desc: 'Organic tricolor quinoa, ripe avocado, cherry tomatoes, toasted seeds, and lime vinaigrette.', img: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=700&q=80' },
+        { id: 4, name: 'Emerald Palak Paneer Bowl', category: 'Main Course', price: 320, type: 'Veg', available: true, featured: true, desc: 'Velvety farm spinach gravy with soft homemade paneer served with saffron jeera rice.', img: 'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=700&q=80' },
+        { id: 5, name: 'Royal Chettinad Biryani', category: 'Main Course', price: 380, type: 'Non-Veg', available: true, featured: true, desc: 'Aromatic Seeraga Samba rice slow-cooked with spiced chicken, fresh herbs, and raita.', img: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=700&q=80' },
+        { id: 6, name: 'Roasted Mushroom Risotto', category: 'Main Course', price: 360, type: 'Veg', available: true, featured: false, desc: 'Creamy Arborio rice simmered with wild mushrooms, parmesan, thyme, and truffle oil.', img: 'https://images.unsplash.com/photo-1633964913295-ceb43826e7c9?auto=format&fit=crop&w=700&q=80' },
+        { id: 7, name: 'Fresh Mint & Lime Cooler', category: 'Beverages', price: 120, type: 'Veg', available: true, featured: false, desc: 'Garden-picked mint leaves muddled with cold-pressed lime and sparkling soda.', img: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=700&q=80' },
+        { id: 8, name: 'Matcha Green Iced Latte', category: 'Beverages', price: 180, type: 'Veg', available: true, featured: false, desc: 'Ceremonial-grade matcha whisked smooth over chilled oat milk and organic honey.', img: 'https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=700&q=80' },
+        { id: 9, name: 'Pistachio Cardamom Kulfi', category: 'Desserts', price: 160, type: 'Veg', available: true, featured: false, desc: 'Slow-reduced creamy milk dessert infused with green cardamom and roasted pistachios.', img: 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=700&q=80' },
+        { id: 10, name: 'Warm Belgian Brownie', category: 'Desserts', price: 210, type: 'Veg', available: true, featured: false, desc: 'Rich dark chocolate fudge brownie topped with vanilla bean scoop and toasted walnuts.', img: 'https://images.unsplash.com/photo-1564355808539-22fda35bed7e?auto=format&fit=crop&w=700&q=80' }
+      ],
+      gallery: [
+        { title: 'Signature Green Harvest Bowl', category: 'Dishes', img: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80' },
+        { title: 'Sunlit Indoor Dining Hall', category: 'Ambiance', img: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80' },
+        { title: 'Spiced Chettinad Feast', category: 'Dishes', img: 'https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=800&q=80' },
+        { title: 'Botanical Patio Seating', category: 'Ambiance', img: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=800&q=80' },
+        { title: 'Artisan Matcha & Drinks', category: 'Beverages', img: 'https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=800&q=80' },
+        { title: 'Handcrafted Desserts', category: 'Dishes', img: 'https://images.unsplash.com/photo-1564355808539-22fda35bed7e?auto=format&fit=crop&w=800&q=80' }
+      ],
+      recentActivity: [
+        { icon: 'fa-motorcycle', color: 'text-orange-600 bg-orange-50', text: 'Swiggy storefront link clicked 42 times today', time: '12 mins ago' },
+        { icon: 'fa-utensils', color: 'text-red-600 bg-red-50', text: 'Zomato menu page received 38 visits today', time: '28 mins ago' },
+        { icon: 'fa-bowl-food', color: 'text-brand-700 bg-brand-50', text: 'Emerald Palak Paneer Bowl marked as Featured', time: '2 hours ago' },
+        { icon: 'fa-star', color: 'text-amber-500 bg-amber-50', text: 'New 5-star review posted by Divya Krishnan', time: '5 hours ago' }
+      ],
+      reviews: [
+        { name: 'Divya Krishnan', rating: 5, date: '2 days ago', comment: 'Absolutely loved the Emerald Palak Paneer Bowl! Fresh ingredients and super fast delivery via Swiggy.' },
+        { name: 'Suresh Babu', rating: 5, date: '5 days ago', comment: 'Best Chettinad Biryani in town. Ordered through Zomato and it arrived piping hot in eco-friendly packaging.' },
+        { name: 'Meera Nair', rating: 4, date: '1 week ago', comment: 'Calm white & green ambiance inside the restaurant, and the Matcha Iced Latte is a must-try!' }
+      ]
+    };
+
+    const FALLBACK_IMG = 'https://placehold.co/600x400/dcfce7/064e3b?text=Verdant+Kitchen';
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const div = document.createElement('div');
+      const bg = type === 'success' ? 'bg-brand-900 text-white' : type === 'error' ? 'bg-red-600 text-white' : 'bg-slate-800 text-white';
+      const icon = type === 'success' ? 'fa-circle-check text-brand-500' : type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-info';
+      div.className = `${bg} px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium pointer-events-auto`;
+      div.innerHTML = `<i class="fa-solid ${icon}"></i><span>${message}</span>`;
+      container.appendChild(div);
+      setTimeout(() => {
+        div.style.opacity = '0';
+        div.style.transition = 'opacity 0.25s';
+        setTimeout(() => div.remove(), 250);
+      }, 3000);
+    }
+
+    function updateCartBadges() {
+      const count = STATE.cart.reduce((sum, item) => sum + item.qty, 0);
+      const b1 = document.getElementById('nav-cart-badge');
+      const b2 = document.getElementById('mobile-cart-badge');
+      if (count > 0) {
+        b1.textContent = count; b1.classList.remove('hidden');
+        b2.textContent = count; b2.classList.remove('hidden');
+      } else {
+        b1.classList.add('hidden');
+        b2.classList.add('hidden');
+      }
+    }
+
+    function renderStars(count) {
+      let html = '';
+      for (let i = 1; i <= 5; i++) {
+        html += `<i class="fa-solid fa-star ${i <= count ? 'text-amber-400' : 'text-slate-200'}"></i>`;
+      }
+      return html;
+    }
+
+    function toggleMobileMenu(force) {
+      const menu = document.getElementById('mobile-menu');
+      if (typeof force === 'boolean') menu.classList.toggle('hidden', !force);
+      else menu.classList.toggle('hidden');
+    }
+
+    // -------- PUBLIC NAVIGATION --------
+    function navigatePublic(page) {
+      STATE.currentPublicPage = page;
+      document.querySelectorAll('.pub-nav-link').forEach(btn => {
+        const active = btn.dataset.nav === page;
+        btn.classList.toggle('bg-brand-50', active);
+        btn.classList.toggle('text-brand-900', active);
+        btn.classList.toggle('font-semibold', active);
+        btn.classList.toggle('text-slate-600', !active);
+        btn.classList.toggle('hover:bg-slate-50', !active);
+      });
+      const main = document.getElementById('public-main');
+      main.innerHTML = '';
+      const wrapper = document.createElement('div');
+      wrapper.className = 'page-transition';
+      switch (page) {
+        case 'home': wrapper.innerHTML = renderHomePage(); break;
+        case 'about': wrapper.innerHTML = renderAboutPage(); break;
+        case 'menu': wrapper.innerHTML = renderMenuPage(); break;
+        case 'gallery': wrapper.innerHTML = renderGalleryPage(); break;
+        case 'order': wrapper.innerHTML = renderOrderPage(); break;
+        case 'reviews': wrapper.innerHTML = renderReviewsPage(); break;
+      }
+      main.appendChild(wrapper);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // -------- 1. HOME PAGE --------
+    function renderHomePage() {
+      const featured = STATE.menuItems.filter(i => i.featured && i.available).slice(0, 4);
+      return `
+        <!-- Hero Section -->
+        <section class="relative overflow-hidden bg-white border-b border-emerald-100/80">
+          <div class="absolute inset-0 bg-[radial-gradient(#dcfce7_1px,transparent_1px)] [background-size:20px_20px] opacity-60"></div>
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-24 relative">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+              <div class="space-y-6">
+                <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-50 border border-brand-200 text-brand-900 text-xs font-bold uppercase tracking-wider">
+                  <i class="fa-solid fa-seedling text-brand-600"></i> Farm-to-Table Freshness
+                </span>
+                <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 leading-[1.1] tracking-tight">
+                  Wholesome Taste,<br/>
+                  <span class="text-brand-700">Crafted Fresh</span> Daily.
+                </h1>
+                <p class="text-base sm:text-lg text-slate-600 max-w-xl leading-relaxed">
+                  Handcrafted South Indian & botanical culinary delights made from locally sourced organic produce. Order instantly through Swiggy or Zomato.
+                </p>
+                <div class="flex flex-wrap gap-3 pt-2">
+                  <a href="${STATE.settings.swiggyUrl}" target="_blank" rel="noopener"
+                    class="px-6 py-3.5 rounded-xl bg-[#fc8019] hover:bg-[#e57010] text-white font-bold text-sm shadow-lg shadow-orange-500/20 transition flex items-center gap-2">
+                    <i class="fa-solid fa-motorcycle"></i> Order on Swiggy
+                  </a>
+                  <a href="${STATE.settings.zomatoUrl}" target="_blank" rel="noopener"
+                    class="px-6 py-3.5 rounded-xl bg-[#e23744] hover:bg-[#c92a36] text-white font-bold text-sm shadow-lg shadow-red-500/20 transition flex items-center gap-2">
+                    <i class="fa-solid fa-utensils"></i> Order on Zomato
+                  </a>
+                  <button onclick="navigatePublic('menu')" class="px-6 py-3.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-900 font-semibold text-sm border border-brand-200 transition flex items-center gap-2">
+                    Food Menu <i class="fa-solid fa-arrow-right"></i>
+                  </button>
+                </div>
+                <div class="flex items-center gap-6 pt-4 text-sm text-slate-600">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-amber-400"><i class="fa-solid fa-star"></i></span>
+                    <strong class="text-slate-900">4.9</strong> (1.2k+ reviews)
+                  </div>
+                  <div class="h-4 w-px bg-slate-200"></div>
+                  <div><strong class="text-slate-900">25–35 min</strong> partner delivery</div>
+                </div>
+              </div>
+              <div class="relative">
+                <div class="absolute -inset-4 bg-brand-100/70 rounded-[2.5rem] -rotate-2"></div>
+                <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=1000&q=80" onerror="this.src='${FALLBACK_IMG}'" alt="Fresh gourmet bowl" class="relative w-full h-80 sm:h-96 lg:h-[440px] object-cover rounded-[2rem] shadow-2xl border-4 border-white" />
+                <div class="absolute bottom-5 left-5 right-5 sm:right-auto bg-white/95 backdrop-blur p-4 rounded-2xl shadow-lg border border-emerald-100 flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-leaf"></i>
+                  </div>
+                  <div>
+                    <p class="text-xs font-bold text-slate-900">100% Eco-Friendly Packaging</p>
+                    <p class="text-[11px] text-slate-500">Available on Swiggy & Zomato</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Featured Signature Dishes -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 sm:pt-20">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+              <span class="text-brand-700 font-bold text-xs uppercase tracking-wider">Chef's Selection</span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Featured Signature Dishes</h2>
+            </div>
+            <button onclick="navigatePublic('menu')" class="text-sm font-semibold text-brand-700 hover:text-brand-900 flex items-center gap-1.5">
+              Explore Full Menu <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            ${featured.map(dish => createDishCardHTML(dish)).join('')}
+          </div>
+        </section>
+
+        <!-- Partner Delivery Banner -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16 sm:mt-20">
+          <div class="bg-brand-900 rounded-3xl p-8 sm:p-12 text-white flex flex-col md:flex-row items-center justify-between gap-8 relative overflow-hidden">
+            <div class="relative z-10 max-w-xl text-center md:text-left">
+              <h2 class="text-2xl sm:text-3xl font-bold">Craving Freshness Right Now?</h2>
+              <p class="text-emerald-100 mt-2 text-sm sm:text-base">Skip the wait and order directly through our verified Swiggy or Zomato restaurant pages.</p>
+            </div>
+            <div class="relative z-10 flex flex-wrap justify-center gap-3 shrink-0">
+              <a href="${STATE.settings.swiggyUrl}" target="_blank" rel="noopener" class="px-6 py-3.5 rounded-xl bg-[#fc8019] hover:bg-[#e57010] text-white font-bold text-sm shadow-lg transition flex items-center gap-2">
+                <i class="fa-solid fa-motorcycle"></i> Swiggy
+              </a>
+              <a href="${STATE.settings.zomatoUrl}" target="_blank" rel="noopener" class="px-6 py-3.5 rounded-xl bg-[#e23744] hover:bg-[#c92a36] text-white font-bold text-sm shadow-lg transition flex items-center gap-2">
+                <i class="fa-solid fa-utensils"></i> Zomato
+              </a>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // -------- 2. ABOUT US PAGE --------
+    function renderAboutPage() {
+      return `
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+          <div class="text-center max-w-2xl mx-auto mb-14">
+            <span class="text-brand-700 font-bold text-xs uppercase tracking-wider">Our Story</span>
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-2">Rooted in Freshness, Driven by Passion</h1>
+            <p class="text-slate-600 mt-3 text-sm sm:text-base leading-relaxed">
+              Founded in Chennai, ${STATE.settings.name} brings together farm-fresh organic ingredients, heirloom spices, and modern culinary craft.
+            </p>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center mb-16">
+            <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=900&q=80" onerror="this.src='${FALLBACK_IMG}'" alt="Restaurant Interior" class="w-full h-80 sm:h-96 object-cover rounded-3xl shadow-lg border-4 border-white" />
+            <div class="space-y-5">
+              <h2 class="text-2xl font-bold text-slate-900">Our Farm-to-Table Philosophy</h2>
+              <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                We partner directly with local Tamil Nadu organic farms for seasonal greens, spices, and grains. Every dish is cooked fresh to order with zero artificial colors or preservatives.
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                <div class="p-4 rounded-2xl bg-white border border-emerald-100 shadow-sm">
+                  <i class="fa-solid fa-leaf text-brand-600 text-xl mb-2"></i>
+                  <h4 class="font-bold text-slate-900 text-sm">Sustainability First</h4>
+                  <p class="text-xs text-slate-500 mt-1">100% biodegradable eco-friendly delivery packaging.</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-white border border-emerald-100 shadow-sm">
+                  <i class="fa-solid fa-award text-brand-600 text-xl mb-2"></i>
+                  <h4 class="font-bold text-slate-900 text-sm">Quality Standards</h4>
+                  <p class="text-xs text-slate-500 mt-1">FSSAI certified kitchen with daily hygiene audits.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <h2 class="text-2xl font-bold text-slate-900 text-center mb-8">Meet Our Culinary Team</h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-white rounded-2xl border border-emerald-100 shadow-sm text-center p-6">
+              <div class="w-24 h-24 mx-auto rounded-full bg-brand-100 flex items-center justify-center text-brand-900 text-3xl font-bold mb-4">AR</div>
+              <h3 class="font-bold text-slate-900">Chef Arjun Raman</h3>
+              <p class="text-xs font-semibold text-brand-700 uppercase mt-0.5">Executive Head Chef</p>
+              <p class="text-xs text-slate-500 mt-3">15+ years mastering modern South Indian and botanical fusion cuisine.</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-emerald-100 shadow-sm text-center p-6">
+              <div class="w-24 h-24 mx-auto rounded-full bg-brand-100 flex items-center justify-center text-brand-900 text-3xl font-bold mb-4">KN</div>
+              <h3 class="font-bold text-slate-900">Chef Kavya Nair</h3>
+              <p class="text-xs font-semibold text-brand-700 uppercase mt-0.5">Pastry & Beverage Lead</p>
+              <p class="text-xs text-slate-500 mt-3">Specializes in artisan matcha drinks, fresh coolers, and desserts.</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-emerald-100 shadow-sm text-center p-6">
+              <div class="w-24 h-24 mx-auto rounded-full bg-brand-100 flex items-center justify-center text-brand-900 text-3xl font-bold mb-4">RP</div>
+              <h3 class="font-bold text-slate-900">Rajesh Pandian</h3>
+              <p class="text-xs font-semibold text-brand-700 uppercase mt-0.5">Hospitality Director</p>
+              <p class="text-xs text-slate-500 mt-3">Ensures every dine-in guest and delivery order receives five-star care.</p>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // -------- 3. FOOD MENU PAGE --------
+    function createDishCardHTML(dish) {
+      const vegDot = dish.type === 'Veg'
+        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold"><span class="w-2 h-2 rounded-full bg-emerald-600"></span> Veg</span>`
+        : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-red-50 text-red-700 border border-red-200 text-[10px] font-bold"><span class="w-2 h-2 rounded-full bg-red-600"></span> Non-Veg</span>`;
+
+      return `
+        <div class="bg-white rounded-2xl border border-emerald-100/90 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+          <div class="relative h-44 overflow-hidden bg-brand-50">
+            <img src="${dish.img || FALLBACK_IMG}" onerror="this.src='${FALLBACK_IMG}'" alt="${dish.name}" class="w-full h-full object-cover hover:scale-105 transition duration-300" />
+            <div class="absolute top-3 left-3">${vegDot}</div>
+            ${!dish.available ? `<div class="absolute inset-0 bg-slate-900/60 flex items-center justify-center"><span class="px-3 py-1 bg-white text-slate-900 text-xs font-bold rounded-full">Sold Out</span></div>` : ''}
+          </div>
+          <div class="p-4 flex-1 flex flex-col">
+            <span class="text-[11px] font-semibold text-brand-700 uppercase tracking-wide">${dish.category}</span>
+            <h3 class="font-bold text-slate-900 mt-0.5 text-base leading-snug">${dish.name}</h3>
+            <p class="text-xs text-slate-500 mt-1.5 line-clamp-2 flex-1">${dish.desc}</p>
+            <div class="flex items-center justify-between pt-3 mt-2 border-t border-slate-100">
+              <span class="text-lg font-extrabold text-brand-900">₹${dish.price}</span>
+              <button ${!dish.available ? 'disabled' : ''} onclick="addToCart(${dish.id})"
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1 ${dish.available ? 'bg-brand-900 hover:bg-brand-700 text-white' : 'bg-slate-100 text-slate-400 cursor-not-allowed'}">
+                <i class="fa-solid fa-plus"></i> Shortlist
+              </button>
+            </div>
+            <div class="grid grid-cols-2 gap-2 mt-2.5">
+              <a href="${STATE.settings.swiggyUrl}" target="_blank" rel="noopener" class="py-1.5 rounded-lg bg-orange-50 hover:bg-orange-100 text-[#e57010] border border-orange-200/70 text-[11px] font-bold text-center transition">Swiggy</a>
+              <a href="${STATE.settings.zomatoUrl}" target="_blank" rel="noopener" class="py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-[#c92a36] border border-red-200/70 text-[11px] font-bold text-center transition">Zomato</a>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMenuPage() {
+      const categories = ['All', 'Starters', 'Main Course', 'Beverages', 'Desserts'];
+      const filtered = STATE.menuItems.filter(item => {
+        const matchCat = STATE.menuFilter === 'All' || item.category === STATE.menuFilter;
+        const q = STATE.menuSearch.toLowerCase();
+        const matchSearch = item.name.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q);
+        return matchCat && matchSearch;
+      });
+
+      return `
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+            <div>
+              <span class="text-brand-700 font-bold text-xs uppercase tracking-wider">Freshly Prepared</span>
+              <h1 class="text-3xl font-extrabold text-slate-900 mt-1">Our Food Menu</h1>
+            </div>
+            <div class="relative w-full md:w-72">
+              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+              <input type="text" value="${STATE.menuSearch}" oninput="STATE.menuSearch = this.value; navigatePublic('menu')" placeholder="Search dishes..."
+                class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-brand-600 outline-none text-sm shadow-sm" />
+            </div>
+          </div>
+
+          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-3 mb-6">
+            ${categories.map(cat => `
+              <button onclick="STATE.menuFilter='${cat}'; navigatePublic('menu')"
+                class="px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition border ${STATE.menuFilter === cat ? 'bg-brand-900 text-white border-brand-900 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-brand-50 hover:text-brand-900'}">
+                ${cat}
+              </button>
+            `).join('')}
+          </div>
+
+          ${filtered.length === 0 ? `
+            <div class="bg-white rounded-2xl p-12 text-center border border-slate-200">
+              <i class="fa-solid fa-utensils text-3xl text-slate-300 mb-3"></i>
+              <p class="text-slate-600 font-medium">No dishes matched your filter.</p>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              ${filtered.map(dish => createDishCardHTML(dish)).join('')}
+            </div>
+          `}
+        </section>
+      `;
+    }
+
+    // -------- 4. FOOD GALLERY PAGE --------
+    function renderGalleryPage() {
+      const filters = ['All', 'Dishes', 'Ambiance', 'Beverages'];
+      const items = STATE.gallery.filter(g => STATE.galleryFilter === 'All' || g.category === STATE.galleryFilter);
+      return `
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <div class="text-center max-w-xl mx-auto mb-8">
+            <span class="text-brand-700 font-bold text-xs uppercase tracking-wider">Visual Feast</span>
+            <h1 class="text-3xl font-extrabold text-slate-900 mt-1">Food Gallery</h1>
+            <p class="text-slate-500 text-sm mt-2">Click any photo to view it in full screen.</p>
+          </div>
+          <div class="flex justify-center gap-2 flex-wrap mb-8">
+            ${filters.map(f => `
+              <button onclick="STATE.galleryFilter='${f}'; navigatePublic('gallery')"
+                class="px-4 py-2 rounded-xl text-sm font-semibold border transition ${STATE.galleryFilter === f ? 'bg-brand-900 text-white border-brand-900' : 'bg-white text-slate-600 border-slate-200 hover:bg-brand-50'}">
+                ${f}
+              </button>
+            `).join('')}
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            ${items.map(g => `
+              <div onclick="openLightbox('${g.img}', '${g.title}')" class="group relative h-64 rounded-2xl overflow-hidden shadow-sm border border-emerald-100 cursor-pointer bg-brand-50">
+                <img src="${g.img}" onerror="this.src='${FALLBACK_IMG}'" alt="${g.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+                <div class="absolute inset-0 bg-gradient-to-t from-brand-900/85 via-transparent to-transparent opacity-80 group-hover:opacity-100 transition flex items-end p-5">
+                  <div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-brand-500">${g.category}</span>
+                    <h3 class="text-white font-bold text-base">${g.title}</h3>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function openLightbox(img, title) {
+      document.getElementById('lightbox-img').src = img;
+      document.getElementById('lightbox-caption').textContent = title;
+      document.getElementById('lightbox-modal').classList.remove('hidden');
+    }
+    function closeLightbox() {
+      document.getElementById('lightbox-modal').classList.add('hidden');
+    }
+
+    // -------- 5. ONLINE FOOD ORDERING HUB (SWIGGY, ZOMATO & WHATSAPP CART) --------
+    function addToCart(id) {
+      const dish = STATE.menuItems.find(d => d.id === id);
+      if (!dish) return;
+      const existing = STATE.cart.find(c => c.id === id);
+      if (existing) existing.qty++;
+      else STATE.cart.push({ id: dish.id, name: dish.name, price: dish.price, img: dish.img, qty: 1 });
+      updateCartBadges();
+      showToast(`Added "${dish.name}" to quick cart`);
+    }
+
+    function updateCartQty(id, delta) {
+      const item = STATE.cart.find(c => c.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) STATE.cart = STATE.cart.filter(c => c.id !== id);
+      updateCartBadges();
+      navigatePublic('order');
+    }
+
+    function removeFromCart(id) {
+      STATE.cart = STATE.cart.filter(c => c.id !== id);
+      updateCartBadges();
+      navigatePublic('order');
+    }
+
+    function renderOrderPage() {
+      const subtotal = STATE.cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const waText = STATE.cart.length > 0
+        ? encodeURIComponent(`Hi ${STATE.settings.name}! I'd like to inquire about ordering:\n` + STATE.cart.map(i => `• ${i.name} x${i.qty} (₹${i.price * i.qty})`).join('\n') + `\nTotal: ₹${subtotal}`)
+        : encodeURIComponent(`Hi ${STATE.settings.name}! I'd like to place a food order inquiry.`);
+      const waPhone = STATE.settings.phone.replace(/[^0-9]/g, '');
+
+      return `
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <div class="text-center max-w-2xl mx-auto mb-10">
+            <span class="text-brand-700 font-bold text-xs uppercase tracking-wider">Instant Delivery Partners</span>
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-1">Online Food Ordering</h1>
+            <p class="text-slate-600 text-sm mt-2">Order straight from our official Swiggy or Zomato storefronts, or shortlist dishes below for a quick WhatsApp inquiry.</p>
+          </div>
+
+          <!-- Prominent Swiggy & Zomato Partner Cards -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+            <!-- Swiggy Card -->
+            <div class="bg-white rounded-3xl p-8 border-2 border-orange-100 hover:border-[#fc8019] shadow-sm hover:shadow-xl transition flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-5">
+                  <div class="w-14 h-14 rounded-2xl bg-[#fc8019]/10 text-[#fc8019] flex items-center justify-center text-2xl">
+                    <i class="fa-solid fa-motorcycle"></i>
+                  </div>
+                  <span class="px-3 py-1 rounded-full bg-orange-50 text-[#e57010] text-xs font-bold">Fastest Delivery</span>
+                </div>
+                <h2 class="text-2xl font-extrabold text-slate-900">Order on Swiggy</h2>
+                <p class="text-slate-500 text-sm mt-2 leading-relaxed">Enjoy live delivery tracking, exclusive Swiggy One offers, and hot food delivered straight to your doorstep in 25–35 mins.</p>
+              </div>
+              <a href="${STATE.settings.swiggyUrl}" target="_blank" rel="noopener"
+                class="mt-6 w-full py-4 rounded-xl bg-[#fc8019] hover:bg-[#e57010] text-white font-bold text-center shadow-md shadow-orange-500/20 transition flex items-center justify-center gap-2">
+                <span>Open Swiggy Storefront</span> <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+              </a>
+            </div>
+
+            <!-- Zomato Card -->
+            <div class="bg-white rounded-3xl p-8 border-2 border-red-100 hover:border-[#e23744] shadow-sm hover:shadow-xl transition flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-5">
+                  <div class="w-14 h-14 rounded-2xl bg-[#e23744]/10 text-[#e23744] flex items-center justify-center text-2xl">
+                    <i class="fa-solid fa-utensils"></i>
+                  </div>
+                  <span class="px-3 py-1 rounded-full bg-red-50 text-[#c92a36] text-xs font-bold">Zomato Gold Partner</span>
+                </div>
+                <h2 class="text-2xl font-extrabold text-slate-900">Order on Zomato</h2>
+                <p class="text-slate-500 text-sm mt-2 leading-relaxed">Browse customer photos, verified ratings, and order your favorite dishes easily with Zomato instant delivery.</p>
+              </div>
+              <a href="${STATE.settings.zomatoUrl}" target="_blank" rel="noopener"
+                class="mt-6 w-full py-4 rounded-xl bg-[#e23744] hover:bg-[#c92a36] text-white font-bold text-center shadow-md shadow-red-500/20 transition flex items-center justify-center gap-2">
+                <span>Open Zomato Storefront</span> <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+              </a>
+            </div>
+          </div>
+
+          <!-- Quick Shortlist Cart & WhatsApp Inquiry -->
+          <div class="bg-white rounded-3xl border border-emerald-100 shadow-sm p-6 sm:p-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-6 border-b border-slate-100">
+              <div>
+                <h2 class="font-bold text-xl text-slate-900">Quick Cart & WhatsApp Inquiry</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Shortlist items for catering, takeaway, or bulk inquiries via WhatsApp.</p>
+              </div>
+              <button onclick="navigatePublic('menu')" class="text-xs font-bold text-brand-700 hover:underline">+ Add Dishes from Menu</button>
+            </div>
+            ${STATE.cart.length === 0 ? `
+              <div class="text-center py-8">
+                <p class="text-slate-500 text-sm mb-4">Your shortlist cart is empty. Add dishes from the Food Menu or message us directly.</p>
+                <div class="flex flex-wrap justify-center gap-3">
+                  <button onclick="navigatePublic('menu')" class="px-5 py-2.5 rounded-xl bg-brand-900 text-white text-sm font-semibold hover:bg-brand-700 transition">Browse Menu</button>
+                  <a href="https://wa.me/${waPhone}?text=${waText}" target="_blank" rel="noopener" class="px-5 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-white text-sm font-semibold transition flex items-center gap-2">
+                    <i class="fa-brands fa-whatsapp text-base"></i> Chat on WhatsApp
+                  </a>
+                </div>
+              </div>
+            ` : `
+              <div class="space-y-3 mb-6">
+                ${STATE.cart.map(item => `
+                  <div class="flex items-center gap-4 p-3 rounded-xl bg-brand-50/50 border border-emerald-100">
+                    <img src="${item.img || FALLBACK_IMG}" onerror="this.src='${FALLBACK_IMG}'" class="w-14 h-14 rounded-xl object-cover shrink-0" />
+                    <div class="flex-1 min-w-0">
+                      <h4 class="font-bold text-slate-900 text-sm truncate">${item.name}</h4>
+                      <p class="text-xs text-brand-800 font-semibold">₹${item.price} each</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <button onclick="updateCartQty(${item.id}, -1)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-700 font-bold text-xs">-</button>
+                      <span class="w-6 text-center text-sm font-bold">${item.qty}</span>
+                      <button onclick="updateCartQty(${item.id}, 1)" class="w-7 h-7 rounded-lg bg-brand-900 text-white font-bold text-xs">+</button>
+                    </div>
+                    <button onclick="removeFromCart(${item.id})" class="text-slate-400 hover:text-red-500 p-1.5"><i class="fa-solid fa-trash text-sm"></i></button>
+                  </div>
+                `).join('')}
+              </div>
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-slate-100">
+                <div class="text-lg font-extrabold text-brand-900">Estimated Subtotal: ₹${subtotal}</div>
+                <a href="https://wa.me/${waPhone}?text=${waText}" target="_blank" rel="noopener"
+                  class="px-6 py-3 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
+                  <i class="fa-brands fa-whatsapp text-lg"></i> Send Order Inquiry on WhatsApp
+                </a>
+              </div>
+            `}
+          </div>
+        </section>
+      `;
+    }
+
+    // -------- 6. REVIEWS & TESTIMONIALS PAGE --------
+    function renderReviewsPage() {
+      const avg = (STATE.reviews.reduce((s, r) => s + r.rating, 0) / STATE.reviews.length).toFixed(1);
+      return `
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div class="lg:col-span-7 space-y-6">
+              <div>
+                <span class="text-brand-700 font-bold text-xs uppercase tracking-wider">Testimonials</span>
+                <h1 class="text-3xl font-extrabold text-slate-900 mt-1">Customer Reviews</h1>
+              </div>
+
+              <div class="bg-brand-900 text-white rounded-2xl p-6 flex flex-col sm:flex-row items-center gap-6 shadow-md">
+                <div class="text-center sm:pr-6 sm:border-r border-white/20">
+                  <div class="text-5xl font-extrabold">${avg}</div>
+                  <div class="mt-1 text-amber-400 text-sm">${renderStars(Math.round(avg))}</div>
+                  <p class="text-xs text-emerald-200 mt-1">${STATE.reviews.length} Verified Reviews</p>
+                </div>
+                <div class="flex-1 text-sm text-emerald-100 text-center sm:text-left">
+                  <p class="font-semibold text-white text-base mb-1">Loved by Chennai foodies!</p>
+                  <p>Consistent flavor, organic ingredients, and eco-friendly packaging on every order.</p>
+                </div>
+              </div>
+
+              <div class="space-y-4">
+                ${STATE.reviews.map(r => `
+                  <div class="bg-white rounded-2xl p-5 border border-emerald-100 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                      <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-brand-100 text-brand-900 font-bold flex items-center justify-center text-sm">
+                          ${r.name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
+                        </div>
+                        <div>
+                          <h4 class="font-bold text-slate-900 text-sm">${r.name}</h4>
+                          <span class="text-[11px] text-slate-400">${r.date} &bull; Verified Customer</span>
+                        </div>
+                      </div>
+                      <div class="text-xs">${renderStars(r.rating)}</div>
+                    </div>
+                    <p class="text-sm text-slate-600 leading-relaxed mt-2">"${r.comment}"</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="lg:col-span-5">
+              <form onsubmit="submitReview(event)" class="bg-white rounded-2xl p-6 border border-emerald-100 shadow-sm sticky top-24 space-y-4">
+                <h2 class="font-bold text-lg text-slate-900">Share Your Experience</h2>
+                <p class="text-xs text-slate-500">Your feedback helps us serve you even better.</p>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Your Name</label>
+                  <input type="text" id="rev-name" required placeholder="Enter your name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brand-600 outline-none text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Rating</label>
+                  <select id="rev-rating" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brand-600 outline-none text-sm bg-white">
+                    <option value="5">★★★★★ (5 - Excellent)</option>
+                    <option value="4">★★★★☆ (4 - Very Good)</option>
+                    <option value="3">★★★☆☆ (3 - Good)</option>
+                    <option value="2">★★☆☆☆ (2 - Fair)</option>
+                    <option value="1">★☆☆☆☆ (1 - Needs Improvement)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Your Review</label>
+                  <textarea id="rev-comment" rows="3" required placeholder="Tell us what you loved..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brand-600 outline-none text-sm"></textarea>
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-brand-900 hover:bg-brand-700 text-white font-semibold text-sm transition">
+                  Submit Review
+                </button>
+              </form>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function submitReview(e) {
+      e.preventDefault();
+      const name = document.getElementById('rev-name').value.trim();
+      const rating = Number(document.getElementById('rev-rating').value);
+      const comment = document.getElementById('rev-comment').value.trim();
+      STATE.reviews.unshift({ name, rating, comment, date: 'Just now' });
+      STATE.recentActivity.unshift({
+        icon: 'fa-star',
+        color: 'text-amber-500 bg-amber-50',
+        text: `New ${rating}-star review posted by ${name}`,
+        time: 'Just now'
+      });
+      showToast('Thank you for your review!');
+      navigatePublic('reviews');
+    }
+
+    // =========================================================
+    // ADMIN PORTAL & DASHBOARD LOGIC
+    // =========================================================
+    function openAdminPortal() {
+      document.getElementById('public-shell').classList.add('hidden');
+      document.getElementById('admin-shell').classList.remove('hidden');
+      if (STATE.isAdminAuthenticated) {
+        document.getElementById('admin-login-view').classList.add('hidden');
+        document.getElementById('admin-workspace').classList.remove('hidden');
+        navigateAdmin(STATE.currentAdminPage);
+      } else {
+        document.getElementById('admin-login-view').classList.remove('hidden');
+        document.getElementById('admin-workspace').classList.add('hidden');
+      }
+      window.scrollTo({ top: 0 });
+    }
+
+    function exitAdminToSite() {
+      document.getElementById('admin-shell').classList.add('hidden');
+      document.getElementById('public-shell').classList.remove('hidden');
+      navigatePublic(STATE.currentPublicPage);
+    }
+
+    function fillDemoAdmin() {
+      document.getElementById('login-admin-id').value = 'ADMIN@007';
+      document.getElementById('login-admin-pass').value = 'admin123';
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const id = document.getElementById('login-admin-id').value.trim();
+      const pass = document.getElementById('login-admin-pass').value.trim();
+      const err = document.getElementById('admin-login-error');
+      if (id === 'ADMIN@007' && pass.length > 0) {
+        err.classList.add('hidden');
+        STATE.isAdminAuthenticated = true;
+        document.getElementById('admin-login-view').classList.add('hidden');
+        document.getElementById('admin-workspace').classList.remove('hidden');
+        navigateAdmin('dashboard');
+        showToast('Welcome back, ADMIN@007');
+      } else {
+        err.classList.remove('hidden');
+      }
+    }
+
+    function logoutAdmin() {
+      STATE.isAdminAuthenticated = false;
+      document.getElementById('admin-workspace').classList.add('hidden');
+      document.getElementById('admin-login-view').classList.remove('hidden');
+      document.getElementById('login-admin-pass').value = '';
+      showToast('Signed out from Admin Portal', 'info');
+    }
+
+    function toggleAdminSidebar(open) {
+      document.getElementById('admin-sidebar').classList.toggle('-translate-x-full', !open);
+      document.getElementById('admin-sidebar-overlay').classList.toggle('hidden', !open);
+    }
+
+    function destroyCharts() {
+      chartInstances.forEach(c => c.destroy());
+      chartInstances = [];
+    }
+
+    function navigateAdmin(page) {
+      STATE.currentAdminPage = page;
+      destroyCharts();
+      toggleAdminSidebar(false);
+      document.querySelectorAll('.adm-nav-link').forEach(btn => {
+        const active = btn.dataset.adminNav === page;
+        btn.classList.toggle('bg-brand-700', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('text-emerald-200', !active);
+        btn.classList.toggle('hover:bg-white/10', !active);
+      });
+      const titles = {
+        dashboard: 'Dashboard Overview',
+        menu: 'Manage Food Menu',
+        reports: 'Sales Reports & Analytics',
+        settings: 'Admin Profile & Settings'
+      };
+      document.getElementById('admin-page-title').textContent = titles[page];
+      const main = document.getElementById('admin-main');
+      main.innerHTML = '';
+      const div = document.createElement('div');
+      div.className = 'page-transition';
+      switch (page) {
+        case 'dashboard': div.innerHTML = renderAdminDashboard(); break;
+        case 'menu': div.innerHTML = renderAdminMenu(); break;
+        case 'reports': div.innerHTML = renderAdminReports(); break;
+        case 'settings': div.innerHTML = renderAdminSettings(); break;
+      }
+      main.appendChild(div);
+      if (page === 'reports') initReportCharts();
+    }
+
+    // -------- ADMIN 2: DASHBOARD (NO order delivered/pending statuses!) --------
+    function renderAdminDashboard() {
+      const categories = new Set(STATE.menuItems.map(d => d.category)).size;
+      const avgRating = (STATE.reviews.reduce((s, r) => s + r.rating, 0) / STATE.reviews.length).toFixed(1);
+
+      return `
+        <div class="space-y-6">
+          <!-- KPI Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+              <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase">Total Menu Items</p>
+                <h3 class="text-2xl font-extrabold text-slate-900 mt-1">${STATE.menuItems.length}</h3>
+                <span class="text-xs font-medium text-brand-700">${STATE.menuItems.filter(d => d.available).length} currently active</span>
+              </div>
+              <div class="w-12 h-12 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center text-xl"><i class="fa-solid fa-bowl-food"></i></div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+              <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase">Active Categories</p>
+                <h3 class="text-2xl font-extrabold text-slate-900 mt-1">${categories}</h3>
+                <span class="text-xs font-medium text-slate-500">Starters to Desserts</span>
+              </div>
+              <div class="w-12 h-12 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center text-xl"><i class="fa-solid fa-layer-group"></i></div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+              <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase">Average Rating</p>
+                <h3 class="text-2xl font-extrabold text-slate-900 mt-1">${avgRating} / 5</h3>
+                <span class="text-xs font-medium text-amber-500"><i class="fa-solid fa-star"></i> ${STATE.reviews.length} customer reviews</span>
+              </div>
+              <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center text-xl"><i class="fa-solid fa-star"></i></div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+              <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase">Monthly Visitors</p>
+                <h3 class="text-2xl font-extrabold text-slate-900 mt-1">${STATE.monthlyVisitors.toLocaleString('en-IN')}</h3>
+                <span class="text-xs font-medium text-emerald-600">+18.2% vs last month</span>
+              </div>
+              <div class="w-12 h-12 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center text-xl"><i class="fa-solid fa-arrow-trend-up"></i></div>
+            </div>
+          </div>
+
+          <!-- Direct Swiggy & Zomato Partner Quick Links -->
+          <div>
+            <h2 class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-3">Live Ordering Partner Links</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <a href="${STATE.settings.swiggyUrl}" target="_blank" rel="noopener"
+                class="bg-white rounded-2xl p-6 border-2 border-orange-100 hover:border-[#fc8019] shadow-sm hover:shadow-md transition flex items-center justify-between group">
+                <div class="flex items-center gap-4">
+                  <div class="w-14 h-14 rounded-2xl bg-[#fc8019]/10 text-[#fc8019] flex items-center justify-center text-2xl shrink-0">
+                    <i class="fa-solid fa-motorcycle"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-bold text-lg text-slate-900 group-hover:text-[#e57010] transition">Swiggy Restaurant Page</h3>
+                    <p class="text-xs text-slate-500 mt-0.5 truncate max-w-[220px] sm:max-w-xs">${STATE.settings.swiggyUrl}</p>
+                  </div>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-orange-50 text-[#fc8019] flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                </div>
+              </a>
+
+              <a href="${STATE.settings.zomatoUrl}" target="_blank" rel="noopener"
+                class="bg-white rounded-2xl p-6 border-2 border-red-100 hover:border-[#e23744] shadow-sm hover:shadow-md transition flex items-center justify-between group">
+                <div class="flex items-center gap-4">
+                  <div class="w-14 h-14 rounded-2xl bg-[#e23744]/10 text-[#e23744] flex items-center justify-center text-2xl shrink-0">
+                    <i class="fa-solid fa-utensils"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-bold text-lg text-slate-900 group-hover:text-[#c92a36] transition">Zomato Restaurant Page</h3>
+                    <p class="text-xs text-slate-500 mt-0.5 truncate max-w-[220px] sm:max-w-xs">${STATE.settings.zomatoUrl}</p>
+                  </div>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-red-50 text-[#e23744] flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                </div>
+              </a>
+            </div>
+          </div>
+
+          <!-- Recent Activity Overview -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+              <h3 class="font-bold text-slate-900">Recent Storefront Activity</h3>
+              <button onclick="navigateAdmin('settings')" class="text-xs font-semibold text-brand-700 hover:underline">Update Partner URLs</button>
+            </div>
+            <div class="divide-y divide-slate-100">
+              ${STATE.recentActivity.map(act => `
+                <div class="px-5 py-4 flex items-center justify-between gap-4 hover:bg-slate-50/60">
+                  <div class="flex items-center gap-3.5">
+                    <div class="w-9 h-9 rounded-xl ${act.color} flex items-center justify-center shrink-0">
+                      <i class="fa-solid ${act.icon} text-sm"></i>
+                    </div>
+                    <p class="text-sm font-medium text-slate-700">${act.text}</p>
+                  </div>
+                  <span class="text-xs text-slate-400 whitespace-nowrap">${act.time}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // -------- ADMIN 3: MANAGE FOOD MENU (CRUD) --------
+    function renderAdminMenu() {
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-bold text-lg text-slate-900">All Menu Dishes (${STATE.menuItems.length})</h2>
+              <p class="text-xs text-slate-500">Changes sync directly with the public Food Menu page.</p>
+            </div>
+            <button onclick="openDishModal()" class="px-4 py-2.5 rounded-xl bg-brand-900 hover:bg-brand-700 text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-sm">
+              <i class="fa-solid fa-plus"></i> Add New Dish
+            </button>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-slate-50 text-slate-500 text-xs uppercase font-semibold">
+                  <tr>
+                    <th class="px-5 py-3.5">Dish</th>
+                    <th class="px-5 py-3.5">Category</th>
+                    <th class="px-5 py-3.5">Type</th>
+                    <th class="px-5 py-3.5">Price</th>
+                    <th class="px-5 py-3.5">Availability</th>
+                    <th class="px-5 py-3.5 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${STATE.menuItems.map(d => `
+                    <tr class="hover:bg-slate-50/70">
+                      <td class="px-5 py-3.5">
+                        <div class="flex items-center gap-3">
+                          <img src="${d.img || FALLBACK_IMG}" onerror="this.src='${FALLBACK_IMG}'" class="w-10 h-10 rounded-lg object-cover shrink-0" />
+                          <span class="font-semibold text-slate-900">${d.name}</span>
+                        </div>
+                      </td>
+                      <td class="px-5 py-3.5 text-slate-600">${d.category}</td>
+                      <td class="px-5 py-3.5">
+                        <span class="px-2 py-0.5 rounded text-xs font-bold ${d.type === 'Veg' ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'}">${d.type}</span>
+                      </td>
+                      <td class="px-5 py-3.5 font-bold text-slate-900">₹${d.price}</td>
+                      <td class="px-5 py-3.5">
+                        <button onclick="toggleDishAvailability(${d.id})" class="px-2.5 py-1 rounded-full text-xs font-bold transition ${d.available ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200' : 'bg-slate-200 text-slate-600 hover:bg-slate-300'}">
+                          ${d.available ? 'Available' : 'Sold Out'}
+                        </button>
+                      </td>
+                      <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                        <button onclick="openDishModal(${d.id})" class="p-2 rounded-lg text-brand-700 hover:bg-brand-50" title="Edit"><i class="fa-solid fa-pen-to-square"></i></button>
+                        <button onclick="deleteDish(${d.id})" class="p-2 rounded-lg text-red-600 hover:bg-red-50" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openDishModal(id = null) {
+      const form = document.getElementById('dish-form');
+      form.reset();
+      if (id) {
+        const d = STATE.menuItems.find(i => i.id === id);
+        document.getElementById('dish-modal-title').textContent = 'Edit Dish';
+        document.getElementById('dish-id').value = d.id;
+        document.getElementById('dish-name').value = d.name;
+        document.getElementById('dish-category').value = d.category;
+        document.getElementById('dish-price').value = d.price;
+        document.getElementById('dish-type').value = d.type;
+        document.getElementById('dish-available').value = String(d.available);
+        document.getElementById('dish-img').value = d.img || '';
+        document.getElementById('dish-desc').value = d.desc;
+      } else {
+        document.getElementById('dish-modal-title').textContent = 'Add New Dish';
+        document.getElementById('dish-id').value = '';
+      }
+      document.getElementById('dish-modal').classList.remove('hidden');
+    }
+
+    function closeDishModal() {
+      document.getElementById('dish-modal').classList.add('hidden');
+    }
+
+    function saveDishForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('dish-id').value;
+      const payload = {
+        name: document.getElementById('dish-name').value.trim(),
+        category: document.getElementById('dish-category').value,
+        price: Number(document.getElementById('dish-price').value),
+        type: document.getElementById('dish-type').value,
+        available: document.getElementById('dish-available').value === 'true',
+        img: document.getElementById('dish-img').value.trim() || FALLBACK_IMG,
+        desc: document.getElementById('dish-desc').value.trim(),
+        featured: false
+      };
+      if (id) {
+        const idx = STATE.menuItems.findIndex(i => i.id === Number(id));
+        if (idx > -1) STATE.menuItems[idx] = { ...STATE.menuItems[idx], ...payload };
+        showToast('Dish updated successfully');
+      } else {
+        payload.id = Date.now();
+        STATE.menuItems.unshift(payload);
+        showToast('New dish added to menu');
+      }
+      closeDishModal();
+      navigateAdmin('menu');
+    }
+
+    function toggleDishAvailability(id) {
+      const d = STATE.menuItems.find(i => i.id === id);
+      if (d) {
+        d.available = !d.available;
+        showToast(`${d.name} marked as ${d.available ? 'Available' : 'Sold Out'}`);
+        navigateAdmin('menu');
+      }
+    }
+
+    function deleteDish(id) {
+      STATE.menuItems = STATE.menuItems.filter(i => i.id !== id);
+      showToast('Dish removed from menu', 'info');
+      navigateAdmin('menu');
+    }
+
+    // -------- ADMIN 4: SALES REPORTS & ANALYTICS (CHART.JS) --------
+    function renderAdminReports() {
+      return `
+        <div class="space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm">
+              <h3 class="font-bold text-slate-900 mb-4">Monthly Revenue Trends (₹)</h3>
+              <div class="relative h-64 w-full">
+                <canvas id="revenueChart"></canvas>
+              </div>
+            </div>
+            <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm">
+              <h3 class="font-bold text-slate-900 mb-4">Platform Traffic Breakdown</h3>
+              <div class="relative h-64 w-full">
+                <canvas id="platformChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm">
+            <h3 class="font-bold text-slate-900 mb-4">Top-Selling Dishes</h3>
+            <div class="relative h-64 w-full">
+              <canvas id="dishesChart"></canvas>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function initReportCharts() {
+      // 1. Revenue Line Chart
+      const revCtx = document.getElementById('revenueChart');
+      if (revCtx) {
+        chartInstances.push(new Chart(revCtx, {
+          type: 'line',
+          data: {
+            labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+            datasets: [{
+              label: 'Revenue (₹)',
+              data: [142000, 158000, 149500, 174000, 192000, 228500],
+              borderColor: '#15803d',
+              backgroundColor: 'rgba(22, 163, 74, 0.12)',
+              borderWidth: 3,
+              fill: true,
+              tension: 0.35,
+              pointBackgroundColor: '#064e3b'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: false } }
+          }
+        }));
+      }
+
+      // 2. Platform Traffic Doughnut (Swiggy vs Zomato vs Direct Website)
+      const platCtx = document.getElementById('platformChart');
+      if (platCtx) {
+        chartInstances.push(new Chart(platCtx, {
+          type: 'doughnut',
+          data: {
+            labels: ['Swiggy', 'Zomato', 'Direct Website'],
+            datasets: [{
+              data: [48, 34, 18],
+              backgroundColor: ['#fc8019', '#e23744', '#16a34a'],
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom' } }
+          }
+        }));
+      }
+
+      // 3. Top Selling Dishes Bar Chart
+      const dishCtx = document.getElementById('dishesChart');
+      if (dishCtx) {
+        chartInstances.push(new Chart(dishCtx, {
+          type: 'bar',
+          data: {
+            labels: ['Chettinad Biryani', 'Palak Paneer Bowl', 'Herb Paneer Bites', 'Matcha Latte', 'Pepper Chicken'],
+            datasets: [{
+              label: 'Monthly Units Sold',
+              data: [340, 290, 245, 210, 185],
+              backgroundColor: ['#064e3b', '#15803d', '#16a34a', '#22c55e', '#4ade80'],
+              borderRadius: 8
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true } }
+          }
+        }));
+      }
+    }
+
+    // -------- ADMIN 5: PROFILE & SETTINGS --------
+    function renderAdminSettings() {
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-4 space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm text-center">
+              <div class="w-20 h-20 mx-auto rounded-2xl bg-brand-900 text-white flex items-center justify-center text-2xl font-bold shadow-md mb-4">
+                A7
+              </div>
+              <h3 class="font-bold text-slate-900 text-lg">${STATE.settings.adminName}</h3>
+              <p class="inline-block mt-1 px-3 py-1 rounded-full bg-brand-50 border border-brand-200 text-brand-900 font-mono text-xs font-bold">
+                ID: ADMIN@007
+              </p>
+              <p class="text-xs text-slate-500 mt-4">${STATE.settings.adminEmail}</p>
+            </div>
+          </div>
+
+          <form onsubmit="saveStoreSettings(event)" class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm space-y-5">
+            <h3 class="font-bold text-lg text-slate-900 border-b border-slate-100 pb-3">Restaurant & Delivery Partner Settings</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Restaurant Name</label>
+                <input type="text" id="set-name" value="${STATE.settings.name}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brand-600 outline-none text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Contact Phone</label>
+                <input type="text" id="set-phone" value="${STATE.settings.phone}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brand-600 outline-none text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Admin Display Name</label>
+                <input type="text" id="set-admin-name" value="${STATE.settings.adminName}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brand-600 outline-none text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Admin Email</label>
+                <input type="email" id="set-admin-email" value="${STATE.settings.adminEmail}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brand-600 outline-none text-sm" />
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-slate-100 space-y-4">
+              <h4 class="font-bold text-sm text-slate-800">Ordering Partner Links (Updates Site-Wide)</h4>
+              <div>
+                <label class="block text-xs font-semibold text-[#e57010] mb-1"><i class="fa-solid fa-motorcycle"></i> Swiggy URL</label>
+                <input type="url" id="set-swiggy" value="${STATE.settings.swiggyUrl}" required class="w-full px-3.5 py-2.5 rounded-xl border border-orange-200 focus:border-[#fc8019] outline-none text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-[#c92a36] mb-1"><i class="fa-solid fa-utensils"></i> Zomato URL</label>
+                <input type="url" id="set-zomato" value="${STATE.settings.zomatoUrl}" required class="w-full px-3.5 py-2.5 rounded-xl border border-red-200 focus:border-[#e23744] outline-none text-sm" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Restaurant Address</label>
+              <textarea id="set-address" rows="2" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brand-600 outline-none text-sm">${STATE.settings.address}</textarea>
+            </div>
+            <div class="pt-2">
+              <button type="submit" class="px-6 py-3 rounded-xl bg-brand-900 hover:bg-brand-700 text-white font-semibold text-sm shadow-sm transition">
+                Save All Settings
+              </button>
+            </div>
+          </form>
+        </div>
+      `;
+    }
+
+    function saveStoreSettings(e) {
+      e.preventDefault();
+      STATE.settings.name = document.getElementById('set-name').value.trim();
+      STATE.settings.phone = document.getElementById('set-phone').value.trim();
+      STATE.settings.adminName = document.getElementById('set-admin-name').value.trim();
+      STATE.settings.adminEmail = document.getElementById('set-admin-email').value.trim();
+      STATE.settings.swiggyUrl = document.getElementById('set-swiggy').value.trim();
+      STATE.settings.zomatoUrl = document.getElementById('set-zomato').value.trim();
+      STATE.settings.address = document.getElementById('set-address').value.trim();
+
+      // Sync global brand & footer links
+      document.getElementById('nav-brand-name').textContent = STATE.settings.name;
+      document.getElementById('footer-brand-name').textContent = STATE.settings.name;
+      document.getElementById('footer-phone').textContent = STATE.settings.phone;
+      document.getElementById('footer-address').textContent = STATE.settings.address;
+      document.getElementById('footer-swiggy-link').href = STATE.settings.swiggyUrl;
+      document.getElementById('footer-zomato-link').href = STATE.settings.zomatoUrl;
+
+      showToast('Settings & partner URLs updated across the site!');
+      navigateAdmin('settings');
+    }
+
+    // -------- BOOT APP --------
+    window.addEventListener('DOMContentLoaded', () => {
+      navigatePublic('home');
+      updateCartBadges();
+    });
+  </script>
+</body>
+</html>
