@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verdant Kitchen | Fresh Dining & Online Ordering</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#F0FDF4',
+              100: '#DCFCE7',
+              200: '#BBF7D0',
+              500: '#22C55E',
+              600: '#16A34A',
+              700: '#15803D',
+              800: '#166534',
+              900: '#14532D',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F8FAF9;
+      color: #1E293B;
+      overflow-x: hidden;
+    }
+    .page-transition {
+      animation: fadeSlideIn 0.28s ease-out;
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    /* Toast Animation */
+    #toast-container > div {
+      animation: toastIn 0.25s ease-out;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateX(20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-xs w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- =========================================================
+       PUBLIC WEBSITE SHELL
+  ========================================================== -->
+  <div id="public-shell" class="flex flex-col min-h-screen">
+    <!-- Sticky Responsive Top Menu Bar -->
+    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-emerald-100 shadow-sm">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16 md:h-20">
+          <!-- Brand Logo -->
+          <button onclick="navigatePublic('home')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+            <div class="w-10 h-10 rounded-xl bg-brand-800 text-white flex items-center justify-center shadow-md shadow-emerald-900/15 group-hover:bg-brand-700 transition">
+              <i class="fa-solid fa-leaf text-lg text-brand-500"></i>
+            </div>
+            <div>
+              <span class="text-lg sm:text-xl font-extrabold tracking-tight text-brand-900 block leading-none" id="nav-brand-name">Verdant Kitchen</span>
+              <span class="text-[11px] font-medium text-brand-700 tracking-wide uppercase">Fresh & Authentic</span>
+            </div>
+          </button>
+
+          <!-- Desktop Menu Links -->
+          <nav class="hidden lg:flex items-center gap-1">
+            <button data-nav="home" onclick="navigatePublic('home')" class="pub-nav-link px-3.5 py-2 rounded-lg text-sm font-medium transition">Home</button>
+            <button data-nav="about" onclick="navigatePublic('about')" class="pub-nav-link px-3.5 py-2 rounded-lg text-sm font-medium transition">About Us</button>
+            <button data-nav="menu" onclick="navigatePublic('menu')" class="pub-nav-link px-3.5 py-2 rounded-lg text-sm font-medium transition">Food Menu</button>
+            <button data-nav="gallery" onclick="navigatePublic('gallery')" class="pub-nav-link px-3.5 py-2 rounded-lg text-sm font-medium transition">Food Gallery</button>
+            <button data-nav="order" onclick="navigatePublic('order')" class="pub-nav-link px-3.5 py-2 rounded-lg text-sm font-medium transition flex items-center gap-1.5">
+              Order Online
+              <span id="nav-cart-badge" class="hidden bg-brand-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span>
+            </button>
+            <button data-nav="reviews" onclick="navigatePublic('reviews')" class="pub-nav-link px-3.5 py-2 rounded-lg text-sm font-medium transition">Reviews</button>
+          </nav>
+
+          <!-- Right Actions -->
+          <div class="flex items-center gap-2 sm:gap-3">
+            <!-- Cart Quick Button -->
+            <button onclick="navigatePublic('order')" class="relative p-2.5 rounded-xl bg-brand-50 text-brand-800 hover:bg-brand-100 transition border border-brand-200/70" title="View Cart">
+              <i class="fa-solid fa-bag-shopping text-base"></i>
+              <span id="mobile-cart-badge" class="hidden absolute -top-1.5 -right-1.5 bg-brand-700 text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center shadow">0</span>
+            </button>
+
+            <!-- Admin Portal Button -->
+            <button onclick="openAdminPortal()" class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-800 hover:bg-brand-900 text-white text-sm font-semibold shadow-sm transition">
+              <i class="fa-solid fa-shield-halved text-brand-500"></i>
+              <span>Admin</span>
+            </button>
+
+            <!-- Mobile Hamburger Button -->
+            <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="lg:hidden p-2.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 transition" aria-label="Toggle Menu">
+              <i class="fa-solid fa-bars text-lg"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile Dropdown Menu -->
+      <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-emerald-100 px-4 pt-2 pb-5 shadow-lg">
+        <div class="flex flex-col gap-1">
+          <button data-nav="home" onclick="navigatePublic('home'); toggleMobileMenu(false)" class="pub-nav-link text-left px-4 py-3 rounded-xl text-sm font-medium">1. Home Page</button>
+          <button data-nav="about" onclick="navigatePublic('about'); toggleMobileMenu(false)" class="pub-nav-link text-left px-4 py-3 rounded-xl text-sm font-medium">2. About Us</button>
+          <button data-nav="menu" onclick="navigatePublic('menu'); toggleMobileMenu(false)" class="pub-nav-link text-left px-4 py-3 rounded-xl text-sm font-medium">3. Food Menu</button>
+          <button data-nav="gallery" onclick="navigatePublic('gallery'); toggleMobileMenu(false)" class="pub-nav-link text-left px-4 py-3 rounded-xl text-sm font-medium">4. Food Gallery</button>
+          <button data-nav="order" onclick="navigatePublic('order'); toggleMobileMenu(false)" class="pub-nav-link text-left px-4 py-3 rounded-xl text-sm font-medium">5. Online Food Ordering</button>
+          <button data-nav="reviews" onclick="navigatePublic('reviews'); toggleMobileMenu(false)" class="pub-nav-link text-left px-4 py-3 rounded-xl text-sm font-medium">6. Customer Reviews & Testimonials</button>
+          <div class="pt-2 mt-2 border-t border-slate-100">
+            <button onclick="openAdminPortal(); toggleMobileMenu(false)" class="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-brand-800 text-white text-sm font-semibold">
+              <i class="fa-solid fa-shield-halved text-brand-500"></i>
+              Open Admin Dashboard
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dynamic Public Page Content -->
+    <main id="public-main" class="flex-1"></main>
+
+    <!-- Public Footer -->
+    <footer class="bg-brand-900 text-white mt-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div>
+            <div class="flex items-center gap-2.5 mb-4">
+              <div class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center">
+                <i class="fa-solid fa-leaf text-brand-500"></i>
+              </div>
+              <span class="text-lg font-bold" id="footer-brand-name">Verdant Kitchen</span>
+            </div>
+            <p class="text-emerald-100/80 text-sm leading-relaxed">
+              Farm-fresh ingredients, handcrafted recipes, and warm hospitality delivered straight to your doorstep in Chennai.
+            </p>
+          </div>
+          <div>
+            <h4 class="font-semibold text-white mb-4 text-sm uppercase tracking-wider">Quick Links</h4>
+            <ul class="space-y-2 text-sm text-emerald-100/80">
+              <li><button onclick="navigatePublic('home')" class="hover:text-white transition">Home Page</button></li>
+              <li><button onclick="navigatePublic('about')" class="hover:text-white transition">About Us</button></li>
+              <li><button onclick="navigatePublic('menu')" class="hover:text-white transition">Food Menu</button></li>
+              <li><button onclick="navigatePublic('gallery')" class="hover:text-white transition">Food Gallery</button></li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="font-semibold text-white mb-4 text-sm uppercase tracking-wider">Customer Care</h4>
+            <ul class="space-y-2 text-sm text-emerald-100/80">
+              <li><button onclick="navigatePublic('order')" class="hover:text-white transition">Online Food Ordering</button></li>
+              <li><button onclick="navigatePublic('reviews')" class="hover:text-white transition">Reviews & Testimonials</button></li>
+              <li><button onclick="openAdminPortal()" class="hover:text-white transition">Admin Portal (ADMIN@007)</button></li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="font-semibold text-white mb-4 text-sm uppercase tracking-wider">Contact Us</h4>
+            <ul class="space-y-2.5 text-sm text-emerald-100/80">
+              <li class="flex items-start gap-2"><i class="fa-solid fa-location-dot mt-1 text-brand-500"></i> <span id="footer-address">42 Anna Salai, Teynampet, Chennai</span></li>
+              <li class="flex items-center gap-2"><i class="fa-solid fa-phone text-brand-500"></i> <span id="footer-phone">+91 98400 12345</span></li>
+              <li class="flex items-center gap-2"><i class="fa-solid fa-clock text-brand-500"></i> <span>Daily: 11:00 AM – 11:00 PM</span></li>
+            </ul>
+          </div>
+        </div>
+        <div class="border-t border-white/10 mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-emerald-200/70">
+          <p>&copy; 2026 Verdant Kitchen. All rights reserved.</p>
+          <p>Crafted with fresh ingredients & emerald aesthetics.</p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- =========================================================
+       ADMIN LOGIN & DASHBOARD SHELL
+  ========================================================== -->
+  <div id="admin-shell" class="hidden min-h-screen bg-[#F4F7F5]">
+    <!-- Admin Login View -->
+    <div id="admin-login-view" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-brand-50 via-white to-emerald-100/60">
+      <div class="w-full max-w-md bg-white rounded-3xl shadow-xl shadow-emerald-950/10 border border-emerald-100 overflow-hidden page-transition">
+        <div class="bg-brand-800 px-8 py-8 text-white text-center relative">
+          <button onclick="exitAdminToSite()" class="absolute top-4 left-4 text-emerald-200 hover:text-white text-xs font-medium flex items-center gap-1 transition">
+            <i class="fa-solid fa-arrow-left"></i> Site
+          </button>
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-white/10 flex items-center justify-center mb-4 border border-white/20">
+            <i class="fa-solid fa-shield-halved text-2xl text-brand-500"></i>
+          </div>
+          <h2 class="text-2xl font-bold tracking-tight">Admin Portal</h2>
+          <p class="text-emerald-200 text-sm mt-1">Sign in to manage Verdant Kitchen</p>
+        </div>
+        <form id="admin-login-form" onsubmit="handleAdminLogin(event)" class="p-8 space-y-5">
+          <div id="admin-login-error" class="hidden p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-center gap-2">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <span>Invalid Admin ID or password. Use <strong>ADMIN@007</strong>.</span>
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Admin ID</label>
+            <div class="relative">
+              <i class="fa-solid fa-id-badge absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+              <input type="text" id="login-admin-id" required placeholder="Enter ADMIN@007"
+                class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 outline-none text-sm transition" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Password</label>
+            <div class="relative">
+              <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+              <input type="password" id="login-admin-pass" required placeholder="Enter password"
+                class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 outline-none text-sm transition" />
+            </div>
+          </div>
+          <div class="p-3 rounded-xl bg-brand-50 border border-brand-200/80 text-xs text-brand-800 flex items-center justify-between">
+            <span>Demo ID: <strong>ADMIN@007</strong> &bull; Pass: <strong>admin123</strong></span>
+            <button type="button" onclick="fillDemoAdmin()" class="font-bold underline hover:text-brand-900">Auto-fill</button>
+          </div>
+          <button type="submit" class="w-full py-3.5 rounded-xl bg-brand-800 hover:bg-brand-900 text-white font-semibold text-sm shadow-md shadow-emerald-900/20 transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-right-to-bracket"></i> Sign In to Dashboard
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Admin Authenticated Workspace -->
+    <div id="admin-workspace" class="hidden min-h-screen flex">
+      <!-- Mobile Sidebar Overlay -->
+      <div id="admin-sidebar-overlay" onclick="toggleAdminSidebar(false)" class="hidden fixed inset-0 bg-slate-900/50 z-40 lg:hidden"></div>
+
+      <!-- Collapsible Sidebar -->
+      <aside id="admin-sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-brand-900 text-white flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out shadow-xl lg:shadow-none">
+        <div class="p-5 flex items-center justify-between border-b border-white/10">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-brand-500/20 border border-brand-500/30 flex items-center justify-center">
+              <i class="fa-solid fa-leaf text-brand-500"></i>
+            </div>
+            <div>
+              <span class="font-bold text-sm block leading-none">Verdant Admin</span>
+              <span class="text-[11px] text-emerald-300 font-mono">ADMIN@007</span>
+            </div>
+          </div>
+          <button onclick="toggleAdminSidebar(false)" class="lg:hidden text-emerald-200 hover:text-white">
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+        </div>
+
+        <nav class="flex-1 p-4 space-y-1.5 overflow-y-auto">
+          <button data-admin-nav="dashboard" onclick="navigateAdmin('dashboard')" class="adm-nav-link w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition">
+            <i class="fa-solid fa-chart-pie w-5 text-center"></i> Dashboard
+          </button>
+          <button data-admin-nav="menu" onclick="navigateAdmin('menu')" class="adm-nav-link w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition">
+            <i class="fa-solid fa-utensils w-5 text-center"></i> Manage Food Menu
+          </button>
+          <button data-admin-nav="reports" onclick="navigateAdmin('reports')" class="adm-nav-link w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition">
+            <i class="fa-solid fa-chart-line w-5 text-center"></i> Sales Reports & Analytics
+          </button>
+          <button data-admin-nav="settings" onclick="navigateAdmin('settings')" class="adm-nav-link w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition">
+            <i class="fa-solid fa-gear w-5 text-center"></i> Profile & Settings
+          </button>
+        </nav>
+
+        <div class="p-4 border-t border-white/10 space-y-2">
+          <button onclick="exitAdminToSite()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-sm font-medium transition">
+            <i class="fa-solid fa-globe"></i> View Live Website
+          </button>
+          <button onclick="logoutAdmin()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-red-200 hover:bg-red-500/20 text-sm font-medium transition">
+            <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+          </button>
+        </div>
+      </aside>
+
+      <!-- Admin Content Area -->
+      <div class="flex-1 flex flex-col min-w-0">
+        <!-- Admin Topbar -->
+        <header class="sticky top-0 z-30 bg-white border-b border-slate-200/80 px-4 sm:px-6 h-16 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <button onclick="toggleAdminSidebar(true)" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100">
+              <i class="fa-solid fa-bars text-lg"></i>
+            </button>
+            <h1 id="admin-page-title" class="text-lg font-bold text-slate-800 truncate">Dashboard Overview</h1>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-brand-50 text-brand-800 border border-brand-200 text-xs font-semibold">
+              <span class="w-2 h-2 rounded-full bg-brand-500 animate-pulse"></span> Live Storefront
+            </span>
+            <div class="w-9 h-9 rounded-full bg-brand-800 text-white flex items-center justify-center font-bold text-xs shadow-sm">
+              A7
+            </div>
+          </div>
+        </header>
+
+        <!-- Dynamic Admin View -->
+        <main id="admin-main" class="p-4 sm:p-6 lg:p-8 flex-1 overflow-x-hidden"></main>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODALS (Lightbox, Order Success, Add/Edit Dish)
+  ========================================================== -->
+  <!-- Lightbox Modal -->
+  <div id="lightbox-modal" class="hidden fixed inset-0 z-[90] bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeLightbox()">
+    <button class="absolute top-5 right-5 text-white/80 hover:text-white text-2xl"><i class="fa-solid fa-xmark"></i></button>
+    <div class="max-w-4xl w-full text-center" onclick="event.stopPropagation()">
+      <img id="lightbox-img" src="" alt="" class="max-h-[75vh] w-auto mx-auto rounded-2xl shadow-2xl object-contain" />
+      <p id="lightbox-caption" class="text-white font-medium mt-4 text-lg"></p>
+    </div>
+  </div>
+
+  <!-- Order Confirmation Modal -->
+  <div id="order-success-modal" class="hidden fixed inset-0 z-[90] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-8 text-center shadow-2xl border border-emerald-100 page-transition">
+      <div class="w-16 h-16 mx-auto rounded-full bg-brand-100 text-brand-700 flex items-center justify-center text-3xl mb-4">
+        <i class="fa-solid fa-check"></i>
+      </div>
+      <h3 class="text-2xl font-bold text-slate-900">Order Confirmed!</h3>
+      <p class="text-slate-600 text-sm mt-2">Thank you for ordering from Verdant Kitchen. Your fresh meal is being prepared.</p>
+      <div class="bg-brand-50 rounded-2xl p-4 my-5 text-left space-y-1.5 text-sm border border-brand-200/70">
+        <div class="flex justify-between"><span class="text-slate-500">Order ID:</span> <strong id="confirm-order-id" class="text-brand-900 font-mono"></strong></div>
+        <div class="flex justify-between"><span class="text-slate-500">Customer:</span> <strong id="confirm-order-name" class="text-slate-800"></strong></div>
+        <div class="flex justify-between"><span class="text-slate-500">Total Paid:</span> <strong id="confirm-order-total" class="text-brand-800"></strong></div>
+        <div class="flex justify-between"><span class="text-slate-500">Est. Delivery:</span> <strong class="text-slate-800">30–40 mins</strong></div>
+      </div>
+      <div class="flex gap-3">
+        <button onclick="closeOrderModal('menu')" class="flex-1 py-3 rounded-xl border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-50">Browse Menu</button>
+        <button onclick="closeOrderModal('home')" class="flex-1 py-3 rounded-xl bg-brand-800 text-white font-semibold text-sm hover:bg-brand-900">Back Home</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Dish Modal -->
+  <div id="dish-modal" class="hidden fixed inset-0 z-[90] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden page-transition">
+      <div class="bg-brand-800 px-6 py-4 text-white flex items-center justify-between">
+        <h3 id="dish-modal-title" class="font-bold text-lg">Add New Dish</h3>
+        <button onclick="closeDishModal()" class="text-emerald-200 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form id="dish-form" onsubmit="saveDishForm(event)" class="p-6 space-y-4">
+        <input type="hidden" id="dish-id" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Dish Name</label>
+          <input type="text" id="dish-name" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brand-600 outline-none text-sm" placeholder="e.g., Paneer Tikka Masala" />
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Category</label>
+            <select id="dish-category" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brand-600 outline-none text-sm bg-white">
+              <option value="Starters">Starters</option>
+              <option value="Main Course">Main Course</option>
+              <option value="Beverages">Beverages</option>
+              <option value="Desserts">Desserts</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Price (₹)</label>
+            <input type="number" id="dish-price" min="1" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brand-600 outline-none text-sm" placeholder="280" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Type</label>
+            <select id="dish-type" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brand-600 outline-none text-sm bg-white">
+              <option value="Veg">Vegetarian</option>
+              <option value="Non-Veg">Non-Vegetarian</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Availability</label>
+            <select id="dish-available" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brand-600 outline-none text-sm bg-white">
+              <option value="true">Available</option>
+              <option value="false">Sold Out</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Image URL (optional)</label>
+          <input type="url" id="dish-img" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brand-600 outline-none text-sm" placeholder="https://..." />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Description</label>
+          <textarea id="dish-desc" rows="2" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brand-600 outline-none text-sm" placeholder="Short appetizing description..."></textarea>
+        </div>
+        <div class="flex gap-3 pt-2">
+          <button type="button" onclick="closeDishModal()" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-50">Cancel</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-brand-800 hover:bg-brand-900 text-white font-semibold text-sm">Save Dish</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       APPLICATION JAVASCRIPT & LIVE STATE
+  ========================================================== -->
+  <script>
+    // -------- INITIAL APP STATE --------
+    const STATE = {
+      settings: {
+        name: 'Verdant Kitchen',
+        phone: '+91 98400 12345',
+        email: 'hello@verdantkitchen.in',
+        address: '42 Anna Salai, Teynampet, Chennai',
+        deliveryFee: 40,
+        taxPercent: 5
+      },
+      isAdminAuthenticated: false,
+      currentPublicPage: 'home',
+      currentAdminPage: 'dashboard',
+      menuFilter: 'All',
+      menuSearch: '',
+      galleryFilter: 'All',
+      chartPeriod: 'weekly',
+      cart: [],
+      menuItems: [
+        { id: 1, name: 'Crispy Herb Paneer Bites', category: 'Starters', price: 240, type: 'Veg', available: true, featured: true, desc: 'Golden cottage cheese tossed with fresh basil, mint chutney dip, and crushed peppercorns.', img: 'https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=700&q=80' },
+        { id: 2, name: 'Malabar Pepper Chicken', category: 'Starters', price: 290, type: 'Non-Veg', available: true, featured: false, desc: 'Tender chicken morsels sautéed with Tellicherry black pepper, curry leaves, and shallots.', img: 'https://images.unsplash.com/photo-1610057099443-fde8c4d50f91?auto=format&fit=crop&w=700&q=80' },
+        { id: 3, name: 'Avocado & Quinoa Salad', category: 'Starters', price: 260, type: 'Veg', available: true, featured: true, desc: 'Organic tricolor quinoa, ripe avocado, cherry tomatoes, toasted seeds, and lime vinaigrette.', img: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=700&q=80' },
+        { id: 4, name: 'Emerald Palak Paneer Bowl', category: 'Main Course', price: 320, type: 'Veg', available: true, featured: true, desc: 'Velvety farm spinach gravy with soft homemade paneer served with saffron jeera rice.', img: 'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=700&q=80' },
+        { id: 5, name: 'Royal Chettinad Biryani', category: 'Main Course', price: 380, type: 'Non-Veg', available: true, featured: true, desc: 'Aromatic Seeraga Samba rice slow-cooked with spiced chicken, fresh herbs, and raita.', img: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=700&q=80' },
+        { id: 6, name: 'Roasted Mushroom Risotto', category: 'Main Course', price: 360, type: 'Veg', available: true, featured: false, desc: 'Creamy Arborio rice simmered with wild mushrooms, parmesan, thyme, and truffle oil.', img: 'https://images.unsplash.com/photo-1633964913295-ceb43826e7c9?auto=format&fit=crop&w=700&q=80' },
+        { id: 7, name: 'Fresh Mint & Lime Cooler', category: 'Beverages', price: 120, type: 'Veg', available: true, featured: false, desc: 'Garden-picked mint leaves muddled with cold-pressed lime and sparkling soda.', img: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=700&q=80' },
+        { id: 8, name: 'Matcha Green Iced Latte', category: 'Beverages', price: 180, type: 'Veg', available: true, featured: false, desc: 'Ceremonial-grade matcha whisked smooth over chilled oat milk and organic honey.', img: 'https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=700&q=80' },
+        { id: 9, name: 'Pistachio Cardamom Kulfi', category: 'Desserts', price: 160, type: 'Veg', available: true, featured: false, desc: 'Slow-reduced creamy milk dessert infused with green cardamom and roasted pistachios.', img: 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=700&q=80' },
+        { id: 10, name: 'Warm Belgian Brownie', category: 'Desserts', price: 210, type: 'Veg', available: true, featured: false, desc: 'Rich dark chocolate fudge brownie topped with vanilla bean scoop and toasted walnuts.', img: 'https://images.unsplash.com/photo-1564355808539-22fda35bed7e?auto=format&fit=crop&w=700&q=80' }
+      ],
+      gallery: [
+        { title: 'Signature Green Harvest Bowl', category: 'Dishes', img: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80' },
+        { title: 'Sunlit Indoor Dining Hall', category: 'Ambiance', img: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80' },
+        { title: 'Spiced Chettinad Feast', category: 'Dishes', img: 'https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=800&q=80' },
+        { title: 'Botanical Patio Seating', category: 'Ambiance', img: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=800&q=80' },
+        { title: 'Artisan Matcha & Drinks', category: 'Beverages', img: 'https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=800&q=80' },
+        { title: 'Handcrafted Desserts', category: 'Dishes', img: 'https://images.unsplash.com/photo-1564355808539-22fda35bed7e?auto=format&fit=crop&w=800&q=80' }
+      ],
+      orders: [
+        { id: 'VK-1042', customer: 'Ananya Sundaram', phone: '98401 22334', items: 'Royal Chettinad Biryani x2', total: 840, payment: 'UPI', status: 'Delivered', date: '21 Dec 2026' },
+        { id: 'VK-1043', customer: 'Karthik Raj', phone: '99402 55667', items: 'Emerald Palak Paneer Bowl x1, Fresh Mint Cooler x2', total: 628, payment: 'Card', status: 'Preparing', date: '21 Dec 2026' },
+        { id: 'VK-1044', customer: 'Priya Menon', phone: '98840 77889', items: 'Avocado & Quinoa Salad x1, Matcha Latte x1', total: 502, payment: 'UPI', status: 'Pending', date: '21 Dec 2026' },
+        { id: 'VK-1045', customer: 'Vikram Dev', phone: '97909 11223', items: 'Malabar Pepper Chicken x2, Brownie x1', total: 869, payment: 'Cash on Delivery', status: 'Delivered', date: '20 Dec 2026' }
+      ],
+      reviews: [
+        { name: 'Divya Krishnan', rating: 5, date: '2 days ago', comment: 'Absolutely loved the Emerald Palak Paneer Bowl! Fresh ingredients and super fast delivery in Adyar.' },
+        { name: 'Suresh Babu', rating: 5, date: '5 days ago', comment: 'Best Chettinad Biryani in town. The packaging was eco-friendly and kept the food piping hot.' },
+        { name: 'Meera Nair', rating: 4, date: '1 week ago', comment: 'Calm white & green ambiance inside the restaurant, and the Matcha Iced Latte is a must-try!' }
+      ]
+    };
+
+    // Fallback image handler
+    const FALLBACK_IMG = 'https://placehold.co/600x400/DCFCE7/166534?text=Verdant+Kitchen';
+
+    // -------- UTILITY FUNCTIONS --------
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const div = document.createElement('div');
+      const bg = type === 'success' ? 'bg-brand-800 text-white' : type === 'error' ? 'bg-red-600 text-white' : 'bg-slate-800 text-white';
+      const icon = type === 'success' ? 'fa-circle-check text-brand-500' : type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-info';
+      div.className = `${bg} px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium pointer-events-auto`;
+      div.innerHTML = `<i class="fa-solid ${icon}"></i><span>${message}</span>`;
+      container.appendChild(div);
+      setTimeout(() => {
+        div.style.opacity = '0';
+        div.style.transition = 'opacity 0.25s';
+        setTimeout(() => div.remove(), 250);
+      }, 3000);
+    }
+
+    function updateCartBadges() {
+      const count = STATE.cart.reduce((sum, item) => sum + item.qty, 0);
+      const b1 = document.getElementById('nav-cart-badge');
+      const b2 = document.getElementById('mobile-cart-badge');
+      if (count > 0) {
+        b1.textContent = count; b1.classList.remove('hidden');
+        b2.textContent = count; b2.classList.remove('hidden');
+      } else {
+        b1.classList.add('hidden');
+        b2.classList.add('hidden');
+      }
+    }
+
+    function renderStars(count) {
+      let html = '';
+      for (let i = 1; i <= 5; i++) {
+        html += `<i class="fa-solid fa-star ${i <= count ? 'text-amber-400' : 'text-slate-200'}"></i>`;
+      }
+      return html;
+    }
+
+    function toggleMobileMenu(force) {
+      const menu = document.getElementById('mobile-menu');
+      if (typeof force === 'boolean') {
+        menu.classList.toggle('hidden', !force);
+      } else {
+        menu.classList.toggle('hidden');
+      }
+    }
+
+    // -------- PUBLIC NAVIGATION --------
+    function navigatePublic(page) {
+      STATE.currentPublicPage = page;
+      document.querySelectorAll('.pub-nav-link').forEach(btn => {
+        const active = btn.dataset.nav === page;
+        btn.classList.toggle('bg-brand-50', active);
+        btn.classList.toggle('text-brand-800', active);
+        btn.classList.toggle('font-semibold', active);
+        btn.classList.toggle('text-slate-600', !active);
+        btn.classList.toggle('hover:bg-slate-50', !active);
+      });
+      const main = document.getElementById('public-main');
+      main.innerHTML = '';
+      const wrapper = document.createElement('div');
+      wrapper.className = 'page-transition';
+      switch (page) {
+        case 'home': wrapper.innerHTML = renderHomePage(); break;
+        case 'about': wrapper.innerHTML = renderAboutPage(); break;
+        case 'menu': wrapper.innerHTML = renderMenuPage(); break;
+        case 'gallery': wrapper.innerHTML = renderGalleryPage(); break;
+        case 'order': wrapper.innerHTML = renderOrderPage(); break;
+        case 'reviews': wrapper.innerHTML = renderReviewsPage(); break;
+      }
+      main.appendChild(wrapper);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // -------- 1. HOME PAGE --------
+    function renderHomePage() {
+      const featured = STATE.menuItems.filter(i => i.featured && i.available).slice(0, 4);
+      return `
+        <!-- Hero Section -->
+        <section class="relative overflow-hidden bg-white border-b border-emerald-100/80">
+          <div class="absolute inset-0 bg-[radial-gradient(#dcfce7_1px,transparent_1px)] [background-size:20px_20px] opacity-60"></div>
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-24 relative">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+              <div class="space-y-6">
+                <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-50 border border-brand-200 text-brand-800 text-xs font-bold uppercase tracking-wider">
+                  <i class="fa-solid fa-seedling text-brand-600"></i> 100% Farm-to-Table Freshness
+                </span>
+                <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 leading-[1.1] tracking-tight">
+                  Wholesome Taste,<br/>
+                  <span class="text-brand-700">Crafted Fresh</span> Daily.
+                </h1>
+                <p class="text-base sm:text-lg text-slate-600 max-w-xl leading-relaxed">
+                  Experience handcrafted South Indian & global culinary delights prepared with organic produce, aromatic spices, and zero preservatives.
+                </p>
+                <div class="flex flex-wrap gap-3 pt-2">
+                  <button onclick="navigatePublic('order')" class="px-7 py-3.5 rounded-xl bg-brand-800 hover:bg-brand-900 text-white font-semibold shadow-lg shadow-emerald-900/20 transition flex items-center gap-2">
+                    <i class="fa-solid fa-bag-shopping"></i> Order Now
+                  </button>
+                  <button onclick="navigatePublic('menu')" class="px-7 py-3.5 rounded-xl bg-white hover:bg-brand-50 text-brand-800 font-semibold border border-brand-200 shadow-sm transition flex items-center gap-2">
+                    View Food Menu <i class="fa-solid fa-arrow-right"></i>
+                  </button>
+                </div>
+                <div class="flex items-center gap-6 pt-4 text-sm text-slate-600">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-amber-400"><i class="fa-solid fa-star"></i></span>
+                    <strong class="text-slate-900">4.9</strong> (1.2k+ reviews)
+                  </div>
+                  <div class="h-4 w-px bg-slate-200"></div>
+                  <div><strong class="text-slate-900">30 min</strong> avg delivery</div>
+                </div>
+              </div>
+              <div class="relative">
+                <div class="absolute -inset-4 bg-brand-100/70 rounded-[2.5rem] -rotate-2"></div>
+                <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=1000&q=80" onerror="this.src='${FALLBACK_IMG}'" alt="Fresh gourmet bowl" class="relative w-full h-80 sm:h-96 lg:h-[440px] object-cover rounded-[2rem] shadow-2xl border-4 border-white" />
+                <div class="absolute bottom-5 left-5 right-5 sm:right-auto bg-white/95 backdrop-blur p-4 rounded-2xl shadow-lg border border-emerald-100 flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-truck-fast"></i>
+                  </div>
+                  <div>
+                    <p class="text-xs font-bold text-slate-900">Free Express Delivery</p>
+                    <p class="text-[11px] text-slate-500">Fresh & hot right to your doorstep</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Highlights Bar -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-10">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-white p-6 rounded-2xl shadow-md shadow-slate-200/50 border border-emerald-100 flex items-center gap-4">
+              <div class="w-12 h-12 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center text-xl shrink-0"><i class="fa-solid fa-carrot"></i></div>
+              <div>
+                <h3 class="font-bold text-slate-900">Fresh Ingredients</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Locally sourced organic greens & spices daily.</p>
+              </div>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-md shadow-slate-200/50 border border-emerald-100 flex items-center gap-4">
+              <div class="w-12 h-12 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center text-xl shrink-0"><i class="fa-solid fa-bolt"></i></div>
+              <div>
+                <h3 class="font-bold text-slate-900">Fast Delivery</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Hot meals delivered within 30–40 minutes.</p>
+              </div>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-md shadow-slate-200/50 border border-emerald-100 flex items-center gap-4">
+              <div class="w-12 h-12 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center text-xl shrink-0"><i class="fa-solid fa-hand-sparkles"></i></div>
+              <div>
+                <h3 class="font-bold text-slate-900">Hygienic Kitchen</h3>
+                <p class="text-xs text-slate-500 mt-0.5">FSSAI certified kitchen with strict safety checks.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Featured Signature Dishes -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 sm:pt-20">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+              <span class="text-brand-700 font-bold text-xs uppercase tracking-wider">Chef's Selection</span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Featured Signature Dishes</h2>
+            </div>
+            <button onclick="navigatePublic('menu')" class="text-sm font-semibold text-brand-700 hover:text-brand-900 flex items-center gap-1.5">
+              Explore Full Menu <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            ${featured.map(dish => createDishCardHTML(dish)).join('')}
+          </div>
+        </section>
+
+        <!-- CTA Banner -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16 sm:mt-20">
+          <div class="bg-brand-800 rounded-3xl p-8 sm:p-12 text-white flex flex-col md:flex-row items-center justify-between gap-8 relative overflow-hidden">
+            <div class="relative z-10 max-w-xl text-center md:text-left">
+              <h2 class="text-2xl sm:text-3xl font-bold">Hungry right now?</h2>
+              <p class="text-emerald-100 mt-2 text-sm sm:text-base">Order your favorite starters, curries, and refreshing beverages online in just a few taps.</p>
+            </div>
+            <button onclick="navigatePublic('order')" class="relative z-10 px-8 py-4 rounded-xl bg-white text-brand-900 font-bold hover:bg-brand-50 shadow-lg transition shrink-0">
+              Start Your Order
+            </button>
+            <div class="w-64 h-64 bg-brand-700/50 rounded-full absolute -right-12 -bottom-20"></div>
+          </div>
+        </section>
+      `;
+    }
+
+    // -------- 2. ABOUT US PAGE --------
+    function renderAboutPage() {
+      return `
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+          <div class="text-center max-w-2xl mx-auto mb-14">
+            <span class="text-brand-700 font-bold text-xs uppercase tracking-wider">Our Story</span>
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-2">Rooted in Freshness, Driven by Passion</h1>
+            <p class="text-slate-600 mt-3 text-sm sm:text-base leading-relaxed">
+              Founded in Chennai, ${STATE.settings.name} began with a simple promise: to bring clean, farm-fresh ingredients and unforgettable flavors to every table.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center mb-16">
+            <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=900&q=80" onerror="this.src='${FALLBACK_IMG}'" alt="Restaurant Interior" class="w-full h-80 sm:h-96 object-cover rounded-3xl shadow-lg border-4 border-white" />
+            <div class="space-y-5">
+              <h2 class="text-2xl font-bold text-slate-900">Our Mission & Values</h2>
+              <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                We partner directly with local Tamil Nadu organic farms to harvest seasonal greens, heirloom rice, and aromatic spices. Every dish is cooked fresh to order with no artificial colors or MSG.
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                <div class="p-4 rounded-2xl bg-white border border-emerald-100 shadow-sm">
+                  <i class="fa-solid fa-leaf text-brand-600 text-xl mb-2"></i>
+                  <h4 class="font-bold text-slate-900 text-sm">Sustainability First</h4>
+                  <p class="text-xs text-slate-500 mt-1">100% biodegradable eco-friendly delivery packaging.</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-white border border-emerald-100 shadow-sm">
+                  <i class="fa-solid fa-award text-brand-600 text-xl mb-2"></i>
+                  <h4 class="font-bold text-slate-900 text-sm">Quality Promise</h4>
+                  <p class="text-xs text-slate-500 mt-1">Daily kitchen hygiene audits and chef tasting.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-6">
+            <h2 class="text-2xl font-bold text-slate-900 text-center mb-8">Meet Our Culinary Team</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div class="bg-white rounded-2xl overflow-hidden border border-emerald-100 shadow-sm text-center p-6">
+                <div class="w-24 h-24 mx-auto rounded-full bg-brand-100 flex items-center justify-center text-brand-800 text-3xl font-bold mb-4">AR</div>
+                <h3 class="font-bold text-slate-900">Chef Arjun Raman</h3>
+                <p class="text-xs font-semibold text-brand-700 uppercase mt-0.5">Executive Head Chef</p>
+                <p class="text-xs text-slate-500 mt-3">15+ years mastering modern South Indian and botanical fusion cuisine.</p>
+              </div>
+              <div class="bg-white rounded-2xl overflow-hidden border border-emerald-100 shadow-sm text-center p-6">
+                <div class="w-24 h-24 mx-auto rounded-full bg-brand-100 flex items-center justify-center text-brand-800 text-3xl font-bold mb-4">SN</div>
+                <h3 class="font-bold text-slate-900">Chef Kavya Nair</h3>
+                <p class="text-xs font-semibold text-brand-700 uppercase mt-0.5">Pastry & Beverage Lead</p>
+                <p class="text-xs text-slate-500 mt-3">Specializes in artisan matcha drinks, fresh coolers, and low-sugar desserts.</p>
+              </div>
+              <div class="bg-white rounded-2xl overflow-hidden border border-emerald-100 shadow-sm text-center p-6">
+                <div class="w-24 h-24 mx-auto rounded-full bg-brand-100 flex items-center justify-center text-brand-800 text-3xl font-bold mb-4">RP</div>
+                <h3 class="font-bold text-slate-900">Rajesh Pandian</h3>
+                <p class="text-xs font-semibold text-brand-700 uppercase mt-0.5">Hospitality Director</p>
+                <p class="text-xs text-slate-500 mt-3">Ensures every dine-in guest and online order receives five-star care.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // -------- 3. FOOD MENU PAGE --------
+    function createDishCardHTML(dish) {
+      const vegDot = dish.type === 'Veg'
+        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold"><span class="w-2 h-2 rounded-full bg-emerald-600"></span> Veg</span>`
+        : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-red-50 text-red-700 border border-red-200 text-[10px] font-bold"><span class="w-2 h-2 rounded-full bg-red-600"></span> Non-Veg</span>`;
+
+      return `
+        <div class="bg-white rounded-2xl border border-emerald-100/90 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+          <div class="relative h-44 overflow-hidden bg-brand-50">
+            <img src="${dish.img || FALLBACK_IMG}" onerror="this.src='${FALLBACK_IMG}'" alt="${dish.name}" class="w-full h-full object-cover hover:scale-105 transition duration-300" />
+            <div class="absolute top-3 left-3">${vegDot}</div>
+            ${!dish.available ? `<div class="absolute inset-0 bg-slate-900/60 flex items-center justify-center"><span class="px-3 py-1 bg-white text-slate-900 text-xs font-bold rounded-full">Sold Out</span></div>` : ''}
+          </div>
+          <div class="p-4 flex-1 flex flex-col">
+            <span class="text-[11px] font-semibold text-brand-700 uppercase tracking-wide">${dish.category}</span>
+            <h3 class="font-bold text-slate-900 mt-0.5 text-base leading-snug">${dish.name}</h3>
+            <p class="text-xs text-slate-500 mt-1.5 line-clamp-2 flex-1">${dish.desc}</p>
+            <div class="flex items-center justify-between pt-4 mt-2 border-t border-slate-100">
+              <span class="text-lg font-extrabold text-brand-900">₹${dish.price}</span>
+              <button ${!dish.available ? 'disabled' : ''} onclick="addToCart(${dish.id})"
+                class="px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 ${dish.available ? 'bg-brand-800 hover:bg-brand-900 text-white shadow-sm' : 'bg-slate-100 text-slate-400 cursor-not-allowed'}">
+                <i class="fa-solid fa-plus"></i> Add to Cart
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMenuPage() {
+      const categories = ['All', 'Starters', 'Main Course', 'Beverages', 'Desserts'];
+      const filtered = STATE.menuItems.filter(item => {
+        const matchCat = STATE.menuFilter === 'All' || item.category === STATE.menuFilter;
+        const q = STATE.menuSearch.toLowerCase();
+        const matchSearch = item.name.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q);
+        return matchCat && matchSearch;
+      });
+
+      return `
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+            <div>
+              <span class="text-brand-700 font-bold text-xs uppercase tracking-wider">Freshly Prepared</span>
+              <h1 class="text-3xl font-extrabold text-slate-900 mt-1">Our Food Menu</h1>
+            </div>
+            <div class="relative w-full md:w-72">
+              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+              <input type="text" value="${STATE.menuSearch}" oninput="STATE.menuSearch = this.value; navigatePublic('menu')" placeholder="Search dishes..."
+                class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-brand-600 outline-none text-sm shadow-sm" />
+            </div>
+          </div>
+
+          <!-- Category Filter Tabs -->
+          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-3 mb-6">
+            ${categories.map(cat => `
+              <button onclick="STATE.menuFilter='${cat}'; navigatePublic('menu')"
+                class="px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition border ${STATE.menuFilter === cat ? 'bg-brand-800 text-white border-brand-800 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-brand-50 hover:text-brand-800'}">
+                ${cat}
+              </button>
+            `).join('')}
+          </div>
+
+          ${filtered.length === 0 ? `
+            <div class="bg-white rounded-2xl p-12 text-center border border-slate-200">
+              <i class="fa-solid fa-utensils text-3xl text-slate-300 mb-3"></i>
+              <p class="text-slate-600 font-medium">No dishes matched your filter.</p>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              ${filtered.map(dish => createDishCardHTML(dish)).join('')}
+            </div>
+          `}
+        </section>
+      `;
+    }
+
+    // -------- 4. FOOD GALLERY PAGE --------
+    function renderGalleryPage() {
+      const filters = ['All', 'Dishes', 'Ambiance', 'Beverages'];
+      const items = STATE.gallery.filter(g => STATE.galleryFilter === 'All' || g.category === STATE.galleryFilter);
+      return `
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <div class="text-center max-w-xl mx-auto mb-8">
+            <span class="text-brand-700 font-bold text-xs uppercase tracking-wider">Visual Feast</span>
+            <h1 class="text-3xl font-extrabold text-slate-900 mt-1">Food Gallery</h1>
+            <p class="text-slate-500 text-sm mt-2">Click any photo to view it in full screen.</p>
+          </div>
+          <div class="flex justify-center gap-2 flex-wrap mb-8">
+            ${filters.map(f => `
+              <button onclick="STATE.galleryFilter='${f}'; navigatePublic('gallery')"
+                class="px-4 py-2 rounded-xl text-sm font-semibold border transition ${STATE.galleryFilter === f ? 'bg-brand-800 text-white border-brand-800' : 'bg-white text-slate-600 border-slate-200 hover:bg-brand-50'}">
+                ${f}
+              </button>
+            `).join('')}
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            ${items.map(g => `
+              <div onclick="openLightbox('${g.img}', '${g.title}')" class="group relative h-64 rounded-2xl overflow-hidden shadow-sm border border-emerald-100 cursor-pointer bg-brand-50">
+                <img src="${g.img}" onerror="this.src='${FALLBACK_IMG}'" alt="${g.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+                <div class="absolute inset-0 bg-gradient-to-t from-brand-900/80 via-transparent to-transparent opacity-80 group-hover:opacity-100 transition flex items-end p-5">
+                  <div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-brand-500">${g.category}</span>
+                    <h3 class="text-white font-bold text-base">${g.title}</h3>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function openLightbox(img, title) {
+      document.getElementById('lightbox-img').src = img;
+      document.getElementById('lightbox-caption').textContent = title;
+      document.getElementById('lightbox-modal').classList.remove('hidden');
+    }
+    function closeLightbox() {
+      document.getElementById('lightbox-modal').classList.add('hidden');
+    }
+
+    // -------- 5. ONLINE FOOD ORDERING PAGE --------
+    function addToCart(id) {
+      const dish = STATE.menuItems.find(d => d.id === id);
+      if (!dish) return;
+      const existing = STATE.cart.find(c => c.id === id);
+      if (existing) existing.qty++;
+      else STATE.cart.push({ id: dish.id, name: dish.name, price: dish.price, img: dish.img, qty: 1 });
+      updateCartBadges();
+      showToast(`Added "${dish.name}" to cart`);
+    }
+
+    function updateCartQty(id, delta) {
+      const item = STATE.cart.find(c => c.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) STATE.cart = STATE.cart.filter(c => c.id !== id);
+      updateCartBadges();
+      navigatePublic('order');
+    }
+
+    function removeFromCart(id) {
+      STATE.cart = STATE.cart.filter(c => c.id !== id);
+      updateCartBadges();
+      navigatePublic('order');
+    }
+
+    function renderOrderPage() {
+      const subtotal = STATE.cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const tax = Math.round(subtotal * (STATE.settings.taxPercent / 100));
+      const delivery = STATE.cart.length > 0 ? Number(STATE.settings.deliveryFee) : 0;
+      const total = subtotal + tax + delivery;
+
+      return `
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <div class="mb-8">
+            <span class="text-brand-700 font-bold text-xs uppercase tracking-wider">Checkout</span>
+            <h1 class="text-3xl font-extrabold text-slate-900 mt-1">Online Food Ordering</h1>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- Cart Items -->
+            <div class="lg:col-span-7 space-y-4">
+              <div class="bg-white rounded-2xl border border-emerald-100 shadow-sm p-6">
+                <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+                  <h2 class="font-bold text-lg text-slate-900">Your Cart (${STATE.cart.reduce((s, i) => s + i.qty, 0)} items)</h2>
+                  <button onclick="navigatePublic('menu')" class="text-xs font-semibold text-brand-700 hover:underline">+ Add More Dishes</button>
+                </div>
+                ${STATE.cart.length === 0 ? `
+                  <div class="py-12 text-center">
+                    <div class="w-16 h-16 mx-auto rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center text-2xl mb-3">
+                      <i class="fa-solid fa-bag-shopping"></i>
+                    </div>
+                    <p class="font-semibold text-slate-700">Your cart is currently empty</p>
+                    <p class="text-xs text-slate-500 mt-1 mb-5">Add some delicious dishes from our menu to get started.</p>
+                    <button onclick="navigatePublic('menu')" class="px-6 py-2.5 rounded-xl bg-brand-800 text-white text-sm font-semibold hover:bg-brand-900">Browse Food Menu</button>
+                  </div>
+                ` : `
+                  <div class="space-y-4">
+                    ${STATE.cart.map(item => `
+                      <div class="flex items-center gap-4 p-3 rounded-xl bg-slate-50/70 border border-slate-100">
+                        <img src="${item.img || FALLBACK_IMG}" onerror="this.src='${FALLBACK_IMG}'" class="w-16 h-16 rounded-xl object-cover shrink-0" />
+                        <div class="flex-1 min-w-0">
+                          <h4 class="font-bold text-slate-900 text-sm truncate">${item.name}</h4>
+                          <p class="text-xs text-brand-800 font-semibold mt-0.5">₹${item.price} each</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                          <button onclick="updateCartQty(${item.id}, -1)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-bold text-xs">-</button>
+                          <span class="w-6 text-center text-sm font-bold">${item.qty}</span>
+                          <button onclick="updateCartQty(${item.id}, 1)" class="w-7 h-7 rounded-lg bg-brand-800 text-white hover:bg-brand-900 font-bold text-xs">+</button>
+                        </div>
+                        <button onclick="removeFromCart(${item.id})" class="text-slate-400 hover:text-red-500 p-1.5" title="Remove">
+                          <i class="fa-solid fa-trash text-sm"></i>
+                        </button>
+                      </div>
+                    `).join('')}
+                  </div>
+                `}
+              </div>
+            </div>
+
+            <!-- Order Summary & Delivery Form -->
+            <div class="lg:col-span-5">
+              <form onsubmit="placeOrder(event)" class="bg-white rounded-2xl border border-emerald-100 shadow-sm p-6 space-y-5 sticky top-24">
+                <h2 class="font-bold text-lg text-slate-900 border-b border-slate-100 pb-3">Delivery Details</h2>
+                <div class="space-y-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Full Name</label>
+                    <input type="text" id="order-name" required placeholder="e.g., Arjun Kumar" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brand-600 outline-none text-sm" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Phone Number</label>
+                    <input type="tel" id="order-phone" required placeholder="+91 98400 XXXXX" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brand-600 outline-none text-sm" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Delivery Address</label>
+                    <textarea id="order-address" rows="2" required placeholder="Flat no, Street, Area, Chennai" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brand-600 outline-none text-sm"></textarea>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Payment Mode</label>
+                    <select id="order-payment" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brand-600 outline-none text-sm bg-white">
+                      <option value="UPI">UPI (GPay / PhonePe / Paytm)</option>
+                      <option value="Card">Credit / Debit Card</option>
+                      <option value="Cash on Delivery">Cash on Delivery</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="bg-brand-50/70 rounded-xl p-4 space-y-2 text-sm border border-brand-100">
+                  <div class="flex justify-between text-slate-600"><span>Subtotal</span><span>₹${subtotal}</span></div>
+                  <div class="flex justify-between text-slate-600"><span>GST (${STATE.settings.taxPercent}%)</span><span>₹${tax}</span></div>
+                  <div class="flex justify-between text-slate-600"><span>Delivery Fee</span><span>₹${delivery}</span></div>
+                  <div class="flex justify-between font-extrabold text-brand-900 text-base pt-2 border-t border-brand-200">
+                    <span>Grand Total</span><span>₹${total}</span>
+                  </div>
+                </div>
+
+                <button type="submit" ${STATE.cart.length === 0 ? 'disabled' : ''}
+                  class="w-full py-3.5 rounded-xl font-bold text-sm transition flex items-center justify-center gap-2 ${STATE.cart.length > 0 ? 'bg-brand-800 hover:bg-brand-900 text-white shadow-md shadow-emerald-900/20' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">
+                  <i class="fa-solid fa-check-circle"></i> Place Order • ₹${total}
+                </button>
+              </form>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function placeOrder(e) {
+      e.preventDefault();
+      if (STATE.cart.length === 0) return;
+      const name = document.getElementById('order-name').value.trim();
+      const phone = document.getElementById('order-phone').value.trim();
+      const payment = document.getElementById('order-payment').value;
+      const subtotal = STATE.cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const total = subtotal + Math.round(subtotal * (STATE.settings.taxPercent / 100)) + Number(STATE.settings.deliveryFee);
+      const orderId = 'VK-' + (1046 + STATE.orders.length);
+      const itemsSummary = STATE.cart.map(i => `${i.name} x${i.qty}`).join(', ');
+
+      // Log into Admin Dashboard live orders!
+      STATE.orders.unshift({
+        id: orderId,
+        customer: name,
+        phone: phone,
+        items: itemsSummary,
+        total: total,
+        payment: payment,
+        status: 'Pending',
+        date: '21 Dec 2026'
+      });
+
+      STATE.cart = [];
+      updateCartBadges();
+
+      document.getElementById('confirm-order-id').textContent = orderId;
+      document.getElementById('confirm-order-name').textContent = name;
+      document.getElementById('confirm-order-total').textContent = `₹${total}`;
+      document.getElementById('order-success-modal').classList.remove('hidden');
+    }
+
+    function closeOrderModal(targetPage) {
+      document.getElementById('order-success-modal').classList.add('hidden');
+      navigatePublic(targetPage);
+    }
+
+    // -------- 6. REVIEWS & TESTIMONIALS PAGE --------
+    function renderReviewsPage() {
+      const avg = (STATE.reviews.reduce((s, r) => s + r.rating, 0) / STATE.reviews.length).toFixed(1);
+      return `
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div class="lg:col-span-7 space-y-6">
+              <div>
+                <span class="text-brand-700 font-bold text-xs uppercase tracking-wider">Testimonials</span>
+                <h1 class="text-3xl font-extrabold text-slate-900 mt-1">Customer Reviews</h1>
+              </div>
+
+              <!-- Rating Summary Card -->
+              <div class="bg-brand-800 text-white rounded-2xl p-6 flex flex-col sm:flex-row items-center gap-6 shadow-md">
+                <div class="text-center sm:pr-6 sm:border-r border-white/20">
+                  <div class="text-5xl font-extrabold">${avg}</div>
+                  <div class="mt-1 text-amber-400 text-sm">${renderStars(Math.round(avg))}</div>
+                  <p class="text-xs text-emerald-200 mt-1">${STATE.reviews.length} Verified Reviews</p>
+                </div>
+                <div class="flex-1 text-sm text-emerald-100 text-center sm:text-left">
+                  <p class="font-semibold text-white text-base mb-1">Loved by Chennai foodies!</p>
+                  <p>We pride ourselves on consistent taste, warm service, and speedy hygienic delivery.</p>
+                </div>
+              </div>
+
+              <!-- Review Cards -->
+              <div class="space-y-4">
+                ${STATE.reviews.map(r => `
+                  <div class="bg-white rounded-2xl p-5 border border-emerald-100 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                      <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-brand-100 text-brand-800 font-bold flex items-center justify-center text-sm">
+                          ${r.name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
+                        </div>
+                        <div>
+                          <h4 class="font-bold text-slate-900 text-sm">${r.name}</h4>
+                          <span class="text-[11px] text-slate-400">${r.date} &bull; Verified Customer</span>
+                        </div>
+                      </div>
+                      <div class="text-xs">${renderStars(r.rating)}</div>
+                    </div>
+                    <p class="text-sm text-slate-600 leading-relaxed mt-2">"${r.comment}"</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Submit Review Form -->
+            <div class="lg:col-span-5">
+              <form onsubmit="submitReview(event)" class="bg-white rounded-2xl p-6 border border-emerald-100 shadow-sm sticky top-24 space-y-4">
+                <h2 class="font-bold text-lg text-slate-900">Share Your Experience</h2>
+                <p class="text-xs text-slate-500">Your feedback helps us serve you even better.</p>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Your Name</label>
+                  <input type="text" id="rev-name" required placeholder="Enter your name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brand-600 outline-none text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Rating</label>
+                  <select id="rev-rating" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brand-600 outline-none text-sm bg-white">
+                    <option value="5">★★★★★ (5 - Excellent)</option>
+                    <option value="4">★★★★☆ (4 - Very Good)</option>
+                    <option value="3">★★★☆☆ (3 - Good)</option>
+                    <option value="2">★★☆☆☆ (2 - Fair)</option>
+                    <option value="1">★☆☆☆☆ (1 - Needs Improvement)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Your Review</label>
+                  <textarea id="rev-comment" rows="3" required placeholder="Tell us what you loved..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brand-600 outline-none text-sm"></textarea>
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-brand-800 hover:bg-brand-900 text-white font-semibold text-sm transition">
+                  Submit Review
+                </button>
+              </form>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function submitReview(e) {
+      e.preventDefault();
+      const name = document.getElementById('rev-name').value.trim();
+      const rating = Number(document.getElementById('rev-rating').value);
+      const comment = document.getElementById('rev-comment').value.trim();
+      STATE.reviews.unshift({ name, rating, comment, date: 'Just now' });
+      showToast('Thank you for your review!');
+      navigatePublic('reviews');
+    }
+
+    // =========================================================
+    // ADMIN PORTAL & DASHBOARD LOGIC
+    // =========================================================
+    function openAdminPortal() {
+      document.getElementById('public-shell').classList.add('hidden');
+      document.getElementById('admin-shell').classList.remove('hidden');
+      if (STATE.isAdminAuthenticated) {
+        document.getElementById('admin-login-view').classList.add('hidden');
+        document.getElementById('admin-workspace').classList.remove('hidden');
+        navigateAdmin(STATE.currentAdminPage);
+      } else {
+        document.getElementById('admin-login-view').classList.remove('hidden');
+        document.getElementById('admin-workspace').classList.add('hidden');
+      }
+      window.scrollTo({ top: 0 });
+    }
+
+    function exitAdminToSite() {
+      document.getElementById('admin-shell').classList.add('hidden');
+      document.getElementById('public-shell').classList.remove('hidden');
+      navigatePublic(STATE.currentPublicPage);
+    }
+
+    function fillDemoAdmin() {
+      document.getElementById('login-admin-id').value = 'ADMIN@007';
+      document.getElementById('login-admin-pass').value = 'admin123';
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const id = document.getElementById('login-admin-id').value.trim();
+      const pass = document.getElementById('login-admin-pass').value.trim();
+      const err = document.getElementById('admin-login-error');
+      if (id === 'ADMIN@007' && pass.length > 0) {
+        err.classList.add('hidden');
+        STATE.isAdminAuthenticated = true;
+        document.getElementById('admin-login-view').classList.add('hidden');
+        document.getElementById('admin-workspace').classList.remove('hidden');
+        navigateAdmin('dashboard');
+        showToast('Welcome back, ADMIN@007');
+      } else {
+        err.classList.remove('hidden');
+      }
+    }
+
+    function logoutAdmin() {
+      STATE.isAdminAuthenticated = false;
+      document.getElementById('admin-workspace').classList.add('hidden');
+      document.getElementById('admin-login-view').classList.remove('hidden');
+      document.getElementById('login-admin-pass').value = '';
+      showToast('Signed out from Admin Portal', 'info');
+    }
+
+    function toggleAdminSidebar(open) {
+      const sb = document.getElementById('admin-sidebar');
+      const ov = document.getElementById('admin-sidebar-overlay');
+      sb.classList.toggle('-translate-x-full', !open);
+      ov.classList.toggle('hidden', !open);
+    }
+
+    function navigateAdmin(page) {
+      STATE.currentAdminPage = page;
+      toggleAdminSidebar(false);
+      document.querySelectorAll('.adm-nav-link').forEach(btn => {
+        const active = btn.dataset.adminNav === page;
+        btn.classList.toggle('bg-brand-800', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('text-emerald-200', !active);
+        btn.classList.toggle('hover:bg-white/10', !active);
+      });
+      const titles = {
+        dashboard: 'Dashboard Overview',
+        menu: 'Manage Food Menu',
+        reports: 'Sales Reports & Analytics',
+        settings: 'Admin Profile & Settings'
+      };
+      document.getElementById('admin-page-title').textContent = titles[page];
+      const main = document.getElementById('admin-main');
+      main.innerHTML = '';
+      const div = document.createElement('div');
+      div.className = 'page-transition';
+      switch (page) {
+        case 'dashboard': div.innerHTML = renderAdminDashboard(); break;
+        case 'menu': div.innerHTML = renderAdminMenu(); break;
+        case 'reports': div.innerHTML = renderAdminReports(); break;
+        case 'settings': div.innerHTML = renderAdminSettings(); break;
+      }
+      main.appendChild(div);
+    }
+
+    // -------- ADMIN 2: DASHBOARD --------
+    function renderAdminDashboard() {
+      const totalRevenue = STATE.orders.reduce((s, o) => s + o.total, 0);
+      const activeDishes = STATE.menuItems.filter(d => d.available).length;
+      const avgRating = (STATE.reviews.reduce((s, r) => s + r.rating, 0) / STATE.reviews.length).toFixed(1);
+
+      const statusBadge = (st) => {
+        if (st === 'Delivered') return 'bg-emerald-100 text-emerald-800';
+        if (st === 'Preparing') return 'bg-amber-100 text-amber-800';
+        return 'bg-blue-100 text-blue-800';
+      };
+
+      return `
+        <div class="space-y-6">
+          <!-- KPI Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+              <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase">Total Revenue</p>
+                <h3 class="text-2xl font-extrabold text-slate-900 mt-1">₹${totalRevenue.toLocaleString('en-IN')}</h3>
+                <span class="text-xs font-medium text-emerald-600">+12.4% this week</span>
+              </div>
+              <div class="w-12 h-12 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center text-xl"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+              <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase">Total Orders</p>
+                <h3 class="text-2xl font-extrabold text-slate-900 mt-1">${STATE.orders.length}</h3>
+                <span class="text-xs font-medium text-emerald-600">Live updates enabled</span>
+              </div>
+              <div class="w-12 h-12 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center text-xl"><i class="fa-solid fa-receipt"></i></div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+              <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase">Active Menu Items</p>
+                <h3 class="text-2xl font-extrabold text-slate-900 mt-1">${activeDishes}</h3>
+                <span class="text-xs font-medium text-slate-500">Out of ${STATE.menuItems.length} dishes</span>
+              </div>
+              <div class="w-12 h-12 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center text-xl"><i class="fa-solid fa-bowl-food"></i></div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+              <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase">Average Rating</p>
+                <h3 class="text-2xl font-extrabold text-slate-900 mt-1">${avgRating} / 5</h3>
+                <span class="text-xs font-medium text-amber-500"><i class="fa-solid fa-star"></i> ${STATE.reviews.length} reviews</span>
+              </div>
+              <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center text-xl"><i class="fa-solid fa-star"></i></div>
+            </div>
+          </div>
+
+          <!-- Quick Actions -->
+          <div class="flex flex-wrap gap-3">
+            <button onclick="openDishModal()" class="px-4 py-2.5 rounded-xl bg-brand-800 hover:bg-brand-900 text-white text-sm font-semibold flex items-center gap-2 shadow-sm">
+              <i class="fa-solid fa-plus"></i> Add New Dish
+            </button>
+            <button onclick="navigateAdmin('reports')" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-sm font-semibold flex items-center gap-2">
+              <i class="fa-solid fa-chart-line text-brand-700"></i> View Analytics
+            </button>
+          </div>
+
+          <!-- Recent Orders Table -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+              <h3 class="font-bold text-slate-900">Recent Customer Orders</h3>
+              <span class="text-xs text-slate-500">Update status live</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-slate-50 text-slate-500 text-xs uppercase font-semibold">
+                  <tr>
+                    <th class="px-5 py-3.5">Order ID</th>
+                    <th class="px-5 py-3.5">Customer</th>
+                    <th class="px-5 py-3.5">Items</th>
+                    <th class="px-5 py-3.5">Total</th>
+                    <th class="px-5 py-3.5">Status</th>
+                    <th class="px-5 py-3.5 text-right">Update</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${STATE.orders.map(o => `
+                    <tr class="hover:bg-slate-50/70">
+                      <td class="px-5 py-3.5 font-mono font-semibold text-brand-800">${o.id}</td>
+                      <td class="px-5 py-3.5">
+                        <div class="font-semibold text-slate-900">${o.customer}</div>
+                        <div class="text-xs text-slate-400">${o.phone}</div>
+                      </td>
+                      <td class="px-5 py-3.5 text-xs text-slate-600 max-w-xs truncate">${o.items}</td>
+                      <td class="px-5 py-3.5 font-bold text-slate-900">₹${o.total}</td>
+                      <td class="px-5 py-3.5">
+                        <span class="px-2.5 py-1 rounded-full text-xs font-bold ${statusBadge(o.status)}">${o.status}</span>
+                      </td>
+                      <td class="px-5 py-3.5 text-right">
+                        <select onchange="updateOrderStatus('${o.id}', this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-medium bg-white outline-none focus:border-brand-600">
+                          <option value="Pending" ${o.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                          <option value="Preparing" ${o.status === 'Preparing' ? 'selected' : ''}>Preparing</option>
+                          <option value="Delivered" ${o.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
+                        </select>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateOrderStatus(id, status) {
+      const order = STATE.orders.find(o => o.id === id);
+      if (order) {
+        order.status = status;
+        showToast(`Order ${id} updated to ${status}`);
+        navigateAdmin('dashboard');
+      }
+    }
+
+    // -------- ADMIN 3: MANAGE FOOD MENU (CRUD) --------
+    function renderAdminMenu() {
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-bold text-lg text-slate-900">All Menu Dishes (${STATE.menuItems.length})</h2>
+              <p class="text-xs text-slate-500">Changes instantly sync with the public Food Menu page.</p>
+            </div>
+            <button onclick="openDishModal()" class="px-4 py-2.5 rounded-xl bg-brand-800 hover:bg-brand-900 text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-sm">
+              <i class="fa-solid fa-plus"></i> Add New Dish
+            </button>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-slate-50 text-slate-500 text-xs uppercase font-semibold">
+                  <tr>
+                    <th class="px-5 py-3.5">Dish</th>
+                    <th class="px-5 py-3.5">Category</th>
+                    <th class="px-5 py-3.5">Type</th>
+                    <th class="px-5 py-3.5">Price</th>
+                    <th class="px-5 py-3.5">Status</th>
+                    <th class="px-5 py-3.5 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${STATE.menuItems.map(d => `
+                    <tr class="hover:bg-slate-50/70">
+                      <td class="px-5 py-3.5">
+                        <div class="flex items-center gap-3">
+                          <img src="${d.img || FALLBACK_IMG}" onerror="this.src='${FALLBACK_IMG}'" class="w-10 h-10 rounded-lg object-cover shrink-0" />
+                          <span class="font-semibold text-slate-900">${d.name}</span>
+                        </div>
+                      </td>
+                      <td class="px-5 py-3.5 text-slate-600">${d.category}</td>
+                      <td class="px-5 py-3.5">
+                        <span class="px-2 py-0.5 rounded text-xs font-bold ${d.type === 'Veg' ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'}">${d.type}</span>
+                      </td>
+                      <td class="px-5 py-3.5 font-bold text-slate-900">₹${d.price}</td>
+                      <td class="px-5 py-3.5">
+                        <button onclick="toggleDishAvailability(${d.id})" class="px-2.5 py-1 rounded-full text-xs font-bold transition ${d.available ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200' : 'bg-slate-200 text-slate-600 hover:bg-slate-300'}">
+                          ${d.available ? 'Available' : 'Sold Out'}
+                        </button>
+                      </td>
+                      <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                        <button onclick="openDishModal(${d.id})" class="p-2 rounded-lg text-brand-700 hover:bg-brand-50" title="Edit"><i class="fa-solid fa-pen-to-square"></i></button>
+                        <button onclick="deleteDish(${d.id})" class="p-2 rounded-lg text-red-600 hover:bg-red-50" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openDishModal(id = null) {
+      const form = document.getElementById('dish-form');
+      form.reset();
+      if (id) {
+        const d = STATE.menuItems.find(i => i.id === id);
+        document.getElementById('dish-modal-title').textContent = 'Edit Dish';
+        document.getElementById('dish-id').value = d.id;
+        document.getElementById('dish-name').value = d.name;
+        document.getElementById('dish-category').value = d.category;
+        document.getElementById('dish-price').value = d.price;
+        document.getElementById('dish-type').value = d.type;
+        document.getElementById('dish-available').value = String(d.available);
+        document.getElementById('dish-img').value = d.img || '';
+        document.getElementById('dish-desc').value = d.desc;
+      } else {
+        document.getElementById('dish-modal-title').textContent = 'Add New Dish';
+        document.getElementById('dish-id').value = '';
+      }
+      document.getElementById('dish-modal').classList.remove('hidden');
+    }
+
+    function closeDishModal() {
+      document.getElementById('dish-modal').classList.add('hidden');
+    }
+
+    function saveDishForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('dish-id').value;
+      const payload = {
+        name: document.getElementById('dish-name').value.trim(),
+        category: document.getElementById('dish-category').value,
+        price: Number(document.getElementById('dish-price').value),
+        type: document.getElementById('dish-type').value,
+        available: document.getElementById('dish-available').value === 'true',
+        img: document.getElementById('dish-img').value.trim() || FALLBACK_IMG,
+        desc: document.getElementById('dish-desc').value.trim(),
+        featured: false
+      };
+      if (id) {
+        const idx = STATE.menuItems.findIndex(i => i.id === Number(id));
+        if (idx > -1) STATE.menuItems[idx] = { ...STATE.menuItems[idx], ...payload };
+        showToast('Dish updated successfully');
+      } else {
+        payload.id = Date.now();
+        STATE.menuItems.unshift(payload);
+        showToast('New dish added to menu');
+      }
+      closeDishModal();
+      navigateAdmin('menu');
+    }
+
+    function toggleDishAvailability(id) {
+      const d = STATE.menuItems.find(i => i.id === id);
+      if (d) {
+        d.available = !d.available;
+        showToast(`${d.name} marked as ${d.available ? 'Available' : 'Sold Out'}`);
+        navigateAdmin('menu');
+      }
+    }
+
+    function deleteDish(id) {
+      STATE.menuItems = STATE.menuItems.filter(i => i.id !== id);
+      showToast('Dish removed from menu', 'info');
+      navigateAdmin('menu');
+    }
+
+    // -------- ADMIN 4: SALES REPORTS & ANALYTICS --------
+    function renderAdminReports() {
+      const weeklyData = [
+        { label: 'Mon', val: 8200 }, { label: 'Tue', val: 9400 }, { label: 'Wed', val: 11200 },
+        { label: 'Thu', val: 10500 }, { label: 'Fri', val: 14800 }, { label: 'Sat', val: 19200 }, { label: 'Sun', val: 17600 }
+      ];
+      const monthlyData = [
+        { label: 'Wk 1', val: 62000 }, { label: 'Wk 2', val: 74500 }, { label: 'Wk 3', val: 68900 }, { label: 'Wk 4', val: 89400 }
+      ];
+      const activeData = STATE.chartPeriod === 'weekly' ? weeklyData : monthlyData;
+      const maxVal = Math.max(...activeData.map(d => d.val));
+
+      const topDishes = [
+        { name: 'Royal Chettinad Biryani', pct: 92, sold: 148 },
+        { name: 'Emerald Palak Paneer Bowl', pct: 76, sold: 121 },
+        { name: 'Crispy Herb Paneer Bites', pct: 64, sold: 98 },
+        { name: 'Matcha Green Iced Latte', pct: 52, sold: 84 }
+      ];
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="inline-flex bg-white p-1 rounded-xl border border-slate-200">
+              <button onclick="STATE.chartPeriod='weekly'; navigateAdmin('reports')" class="px-4 py-1.5 rounded-lg text-xs font-bold transition ${STATE.chartPeriod === 'weekly' ? 'bg-brand-800 text-white' : 'text-slate-600'}">Weekly</button>
+              <button onclick="STATE.chartPeriod='monthly'; navigateAdmin('reports')" class="px-4 py-1.5 rounded-lg text-xs font-bold transition ${STATE.chartPeriod === 'monthly' ? 'bg-brand-800 text-white' : 'text-slate-600'}">Monthly</button>
+            </div>
+            <button onclick="exportOrdersCSV()" class="px-4 py-2.5 rounded-xl bg-brand-800 hover:bg-brand-900 text-white text-sm font-semibold flex items-center justify-center gap-2">
+              <i class="fa-solid fa-file-csv"></i> Export Orders CSV
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Revenue Bar Chart -->
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm">
+              <h3 class="font-bold text-slate-900 mb-6">Revenue Trend (${STATE.chartPeriod === 'weekly' ? 'This Week' : 'This Month'})</h3>
+              <div class="flex items-end justify-between gap-3 h-56 pt-4">
+                ${activeData.map(d => {
+                  const hPct = Math.round((d.val / maxVal) * 100);
+                  return `
+                    <div class="flex-1 flex flex-col items-center justify-end h-full group">
+                      <span class="text-[10px] font-bold text-brand-800 mb-1 opacity-0 group-hover:opacity-100 transition">₹${d.val.toLocaleString('en-IN')}</span>
+                      <div class="w-full max-w-[44px] bg-brand-100 group-hover:bg-brand-700 rounded-t-xl transition-all duration-300 relative overflow-hidden" style="height: ${hPct}%">
+                        <div class="absolute inset-x-0 bottom-0 top-0 bg-gradient-to-t from-brand-800 to-brand-500 opacity-90"></div>
+                      </div>
+                      <span class="text-xs font-medium text-slate-500 mt-2">${d.label}</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Top Selling Dishes -->
+            <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm">
+              <h3 class="font-bold text-slate-900 mb-6">Top Selling Dishes</h3>
+              <div class="space-y-5">
+                ${topDishes.map(t => `
+                  <div>
+                    <div class="flex justify-between text-xs font-semibold mb-1.5">
+                      <span class="text-slate-700">${t.name}</span>
+                      <span class="text-brand-800">${t.sold} sold</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                      <div class="h-full bg-brand-700 rounded-full" style="width: ${t.pct}%"></div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function exportOrdersCSV() {
+      const headers = ['Order ID', 'Customer', 'Phone', 'Items', 'Total (INR)', 'Payment', 'Status', 'Date'];
+      const rows = STATE.orders.map(o => [o.id, o.customer, o.phone, `"${o.items}"`, o.total, o.payment, o.status, o.date].join(','));
+      const csv = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'verdant-kitchen-orders.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported orders CSV report!');
+    }
+
+    // -------- ADMIN 5: PROFILE & SETTINGS --------
+    function renderAdminSettings() {
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Profile Card -->
+          <div class="lg:col-span-4 space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm text-center">
+              <div class="w-20 h-20 mx-auto rounded-2xl bg-brand-800 text-white flex items-center justify-center text-2xl font-bold shadow-md mb-4">
+                A7
+              </div>
+              <h3 class="font-bold text-slate-900 text-lg">System Administrator</h3>
+              <p class="inline-block mt-1 px-3 py-1 rounded-full bg-brand-50 border border-brand-200 text-brand-800 font-mono text-xs font-bold">
+                ID: ADMIN@007
+              </p>
+              <p class="text-xs text-slate-500 mt-4">Full access to Menu Management, Live Orders, Analytics & Store Settings.</p>
+            </div>
+
+            <form onsubmit="event.preventDefault(); showToast('Password updated (demo)')" class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm space-y-4">
+              <h3 class="font-bold text-slate-900 text-sm">Change Password</h3>
+              <input type="password" required placeholder="Current Password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-600" />
+              <input type="password" required placeholder="New Password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-brand-600" />
+              <button type="submit" class="w-full py-2.5 rounded-xl border border-brand-800 text-brand-800 hover:bg-brand-50 font-semibold text-sm transition">Update Password</button>
+            </form>
+          </div>
+
+          <!-- Store Settings Form -->
+          <form onsubmit="saveStoreSettings(event)" class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm space-y-5">
+            <h3 class="font-bold text-lg text-slate-900 border-b border-slate-100 pb-3">Restaurant Settings</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Restaurant Name</label>
+                <input type="text" id="set-name" value="${STATE.settings.name}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brand-600 outline-none text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Contact Phone</label>
+                <input type="text" id="set-phone" value="${STATE.settings.phone}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brand-600 outline-none text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Default Delivery Fee (₹)</label>
+                <input type="number" id="set-fee" value="${STATE.settings.deliveryFee}" min="0" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brand-600 outline-none text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Tax / GST (%)</label>
+                <input type="number" id="set-tax" value="${STATE.settings.taxPercent}" min="0" max="28" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brand-600 outline-none text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Restaurant Address</label>
+              <textarea id="set-address" rows="2" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brand-600 outline-none text-sm">${STATE.settings.address}</textarea>
+            </div>
+            <div class="pt-2">
+              <button type="submit" class="px-6 py-3 rounded-xl bg-brand-800 hover:bg-brand-900 text-white font-semibold text-sm shadow-sm transition">
+                Save Restaurant Settings
+              </button>
+            </div>
+          </form>
+        </div>
+      `;
+    }
+
+    function saveStoreSettings(e) {
+      e.preventDefault();
+      STATE.settings.name = document.getElementById('set-name').value.trim();
+      STATE.settings.phone = document.getElementById('set-phone').value.trim();
+      STATE.settings.deliveryFee = Number(document.getElementById('set-fee').value);
+      STATE.settings.taxPercent = Number(document.getElementById('set-tax').value);
+      STATE.settings.address = document.getElementById('set-address').value.trim();
+
+      document.getElementById('nav-brand-name').textContent = STATE.settings.name;
+      document.getElementById('footer-brand-name').textContent = STATE.settings.name;
+      document.getElementById('footer-phone').textContent = STATE.settings.phone;
+      document.getElementById('footer-address').textContent = STATE.settings.address;
+
+      showToast('Settings saved successfully!');
+    }
+
+    // -------- BOOT APP --------
+    window.addEventListener('DOMContentLoaded', () => {
+      navigatePublic('home');
+      updateCartBadges();
+    });
+  </script>
+</body>
+</html>
